@@ -30,6 +30,20 @@ export class SubscriberRepository {
             .where(eq(subscribersTable.email, email.toLowerCase()));
     }
 
+    async unsubscribeById(id: number): Promise<boolean> {
+        const rows = await db
+            .update(subscribersTable)
+            .set({ status: "unsubscribed" })
+            .where(eq(subscribersTable.id, id))
+            .returning();
+        return rows.length > 0;
+    }
+
+    async deleteById(id: number): Promise<boolean> {
+        const rows = await db.delete(subscribersTable).where(eq(subscribersTable.id, id)).returning();
+        return rows.length > 0;
+    }
+
     async list(): Promise<Subscriber[]> {
         return await db.select().from(subscribersTable);
     }

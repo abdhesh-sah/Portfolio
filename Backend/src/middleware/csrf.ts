@@ -40,7 +40,7 @@ export function csrfProtection(req: Request, res: Response, next: NextFunction):
 
     // Skip auth entry-point routes — login and refresh must work even when
     // a stale auth_token cookie exists from a previous session
-    if (req.path === "/auth/login" || req.path === "/auth/refresh" || req.path === "/auth/logout") {
+    if (req.path === "/auth/login" || req.path === "/auth/refresh" || req.path === "/auth/logout" || req.path === "/unsubscribe") {
         next();
         return;
     }

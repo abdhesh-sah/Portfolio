@@ -11,6 +11,7 @@ import { CacheService } from "../lib/cache.js";
 import { z } from "zod";
 import { isAdmin } from "../auth.js";
 import { validateSafeUrl } from "../lib/url-validator.js";
+import { buildUnsubscribeUrl } from "../lib/unsubscribe-token.js";
 
 const subscriberService = new SubscriberService();
 
@@ -111,6 +112,11 @@ export function registerAdminRoutes(app: Router) {
                 body: z.string().min(1)
             }).parse(req.body);
 
+            const apiUrl = env.BACKEND_RENDER_URL;
+            if (!apiUrl) {
+                return res.status(503).json({ success: false, message: "Set BACKEND_RENDER_URL so emails can include an unsubscribe link." });
+            }
+
             const subscribers = await subscriberService.getActiveSubscribers();
             if (subscribers.length === 0) {
                 return res.json({ success: true, message: "No active subscribers found.", count: 0 });
@@ -124,7 +130,7 @@ export function registerAdminRoutes(app: Router) {
                     emailService.sendBroadcast({
                         to: sub.email,
                         subject,
-                        html: body
+                        html: `${body}<p style="font-size:12px"><a href="${buildUnsubscribeUrl(apiUrl, sub.email)}">Unsubscribe</a></p>`
                     })
                 )
             );

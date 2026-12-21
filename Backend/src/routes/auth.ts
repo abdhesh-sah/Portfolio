@@ -57,15 +57,11 @@ router.post("/login", authLimiter, asyncHandler(async (req: Request, res: Respon
         return;
     }
 
-    // WARNING: If the email is omitted, we default to the admin email.
-    // This allows password-only logins for simplicity, but could be unexpected
-    // if client requests are misconfigured.
-    if (!email) {
-        email = env.ADMIN_EMAIL;
-    }
-
-    const lockoutKey = `lockout:active:${email}`;
-    const countKey = `lockout:count:${email}`;
+    // There is one admin account, so every failed attempt counts against one lockout,
+    // whatever email was sent. The login form sends only a password.
+    const emailMatches = !email || email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase();
+    const lockoutKey = "lockout:active:admin";
+    const countKey = "lockout:count:admin";
 
     if (redis && env.NODE_ENV !== "test") {
         const isLocked = await redis.get(lockoutKey);
@@ -93,7 +89,7 @@ router.post("/login", authLimiter, asyncHandler(async (req: Request, res: Respon
         isMatch = false;
     }
 
-    if (!isMatch) {
+    if (!isMatch || !emailMatches) {
         if (redis && env.NODE_ENV !== "test") {
             const currentCount = await redis.incr(countKey);
             if (currentCount === 1) await redis.expire(countKey, 900); // 15 min window
@@ -120,7 +116,7 @@ router.post("/login", authLimiter, asyncHandler(async (req: Request, res: Respon
     const accessToken = await createAccessToken();
 
     // Generate stateless JWT refresh token (validated by signature, not Redis)
-    const refreshToken = createRefreshToken();
+    const refreshToken = await createRefreshToken();
     // await storeRefreshToken(refreshToken); // REMOVED: P0 Logic fix. Stateless JWTs don't need "tracking" in Redis.
 
     const isProd = getIsProd(req);
@@ -225,7 +221,7 @@ router.post("/refresh", asyncHandler(async (req: Request, res: Response) => {
     // 3. Issue a new pair, keeping the family ID (fid) for continued rotation tracking
     const decodedToken = jwt.decode(refreshToken) as { fid?: string } | null;
     const newAccessToken = await createAccessToken();
-    const newRefreshToken = createRefreshToken(decodedToken?.fid);
+    const newRefreshToken = await createRefreshToken(decodedToken?.fid);
     
     const isProd = getIsProd(req);
 

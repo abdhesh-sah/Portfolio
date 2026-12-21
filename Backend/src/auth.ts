@@ -46,13 +46,18 @@ export async function revokeToken(token: string) {
 
 const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
+/** Current global session version. It is 0 until the first "revoke all". */
+async function getTokenVersion(): Promise<number> {
+    const stored = redis ? await redis.get("glob:admin_token_version") : null;
+    return stored ? parseInt(stored, 10) : 0;
+}
+
 /**
  * Creates a signed JWT access token with a global version for revocation.
  */
 export async function createAccessToken(): Promise<string> {
-    const version = redis ? (await redis.get("glob:admin_token_version")) || "1" : "1";
     return jwt.sign(
-        { role: "admin", v: parseInt(version, 10) },
+        { role: "admin", v: await getTokenVersion() },
         env.JWT_SECRET,
         { expiresIn: "15m" }
     );
@@ -61,9 +66,9 @@ export async function createAccessToken(): Promise<string> {
 /**
  * Creates a signed JWT refresh token with a unique family ID for rotation tracking.
  */
-export function createRefreshToken(familyId?: string): string {
+export async function createRefreshToken(familyId?: string): Promise<string> {
     return jwt.sign(
-        { role: "admin", type: "refresh", fid: familyId || crypto.randomUUID() },
+        { role: "admin", type: "refresh", fid: familyId || crypto.randomUUID(), v: await getTokenVersion() },
         env.JWT_REFRESH_SECRET,
         { expiresIn: "7d" }
     );
@@ -76,6 +81,7 @@ interface RefreshTokenPayload {
     role: string;
     type: string;
     fid: string;
+    v?: number;
     iat: number;
     exp: number;
 }
@@ -92,6 +98,9 @@ export async function validateRefreshToken(token: string): Promise<boolean> {
     if (!redis) return true;
 
     try {
+        // Reject sessions issued before the last "revoke all"
+        if ((decoded.v ?? -1) < await getTokenVersion()) return false;
+
         const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
         
         // 2. Check if this SPECIFIC token is revoked
@@ -181,7 +190,8 @@ export async function checkAuthStatus(req: Request): Promise<boolean> {
             if (isBlacklisted) return false;
         }
         try {
-            jwt.verify(token, env.JWT_SECRET, { algorithms: ["HS256"] });
+            const decoded = jwt.verify(token, env.JWT_SECRET, { algorithms: ["HS256"] }) as { v?: number };
+            if (redis && (decoded.v ?? -1) < await getTokenVersion()) return false;
             return true;
         } catch (_err) { // eslint-disable-line @typescript-eslint/no-unused-vars
             return false;
@@ -233,8 +243,7 @@ export const isAuthenticated = async (req: Request, res: Response, next: NextFun
             // Global Version Revocation Check (Risk #15)
             if (redis && decoded.v !== undefined) {
                 try {
-                    const currentVersion = await redis.get("glob:admin_token_version");
-                    const targetVersion = currentVersion ? parseInt(currentVersion, 10) : 1;
+                    const targetVersion = await getTokenVersion();
                     if (decoded.v < targetVersion) {
                         res.status(401).json({ 
                             message: "Session has been revoked by admin. Please login again.",

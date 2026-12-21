@@ -27,11 +27,11 @@ export function useSubscribe() {
 
 export function useUnsubscribe() {
   return useMutation({
-    mutationFn: async (email: string) => {
+    mutationFn: async (data: { email: string; token: string }) => {
       const { apiFetch } = await import("#src/lib/api-helpers");
       return await apiFetch(api.subscribers.unsubscribe.path, {
         method: api.subscribers.unsubscribe.method,
-        body: JSON.stringify({ email }),
+        body: JSON.stringify(data),
       });
     },
     onSuccess: () => {

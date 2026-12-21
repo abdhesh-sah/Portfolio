@@ -11,6 +11,7 @@ export function registerSketchpadRoutes(app: Router) {
     // GET /sketchpad/sessions — list active sessions
     app.get(
         "/sketchpad/sessions",
+        isAuthenticated,
         asyncHandler(async (_req: Request, res: Response) => {
             const sessions = await sketchpadService.getActive();
             res.json(sessions);
@@ -30,6 +31,7 @@ export function registerSketchpadRoutes(app: Router) {
     // GET /sketchpad/sessions/:id — get session data
     app.get(
         "/sketchpad/sessions/:id",
+        isAuthenticated,
         asyncHandler(async (req: Request, res: Response) => {
             const id = parseIntParam(res, req.params.id, "ID");
             if (id === null) return;
@@ -42,6 +44,7 @@ export function registerSketchpadRoutes(app: Router) {
     // POST /sketchpad/sessions — create session
     app.post(
         "/sketchpad/sessions",
+        isAuthenticated,
         validateBody(insertSketchpadSessionApiSchema),
         asyncHandler(async (req: Request, res: Response) => {
             const session = await sketchpadService.create(req.body);

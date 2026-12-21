@@ -1084,8 +1084,8 @@ export const api = {
         unsubscribe: {
             method: "POST" as const,
             path: "/api/v1/unsubscribe",
-            description: "Unsubscribe from newsletter (public)",
-            input: z.object({ email: z.string().email() }),
+            description: "Unsubscribe from newsletter (signed link)",
+            input: z.object({ email: z.string().email(), token: z.string().min(1) }),
             responses: {
                 200: z.object({ success: z.boolean(), message: z.string() }),
                 400: errorSchemas.validation,
