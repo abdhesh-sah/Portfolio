@@ -73,7 +73,7 @@
     "three": "^0.185.1",
     "unist-util-position": "^5.0.0",
     "vfile-message": "^4.0.3",
-    "victory-vendor": "^37.3.6",
+    "victory-vendor": "^38.2.1",
     "web-vitals": "^5.1.0",
     "wouter": "^3.9.0",
     "zod": "^4.6.7"
