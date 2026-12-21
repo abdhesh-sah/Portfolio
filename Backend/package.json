@@ -49,7 +49,7 @@
     "express": "^5.2.1",
     "express-rate-limit": "^8.2.1",
     "file-type": "^22.0.0",
-    "helmet": "^8.1.0",
+    "helmet": "^9.0.0",
     "ioredis": "^5.10.0",
     "isomorphic-dompurify": "^3.12.0",
     "jsonwebtoken": "^9.0.3",
