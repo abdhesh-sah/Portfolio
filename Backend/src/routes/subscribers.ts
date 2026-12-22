@@ -43,16 +43,13 @@ subscribersRouter.post("/subscribers/:id/unsubscribe", isAuthenticated, isAdmin,
 
 subscribersRouter.post("/subscribe", asyncHandler(async (req, res) => {
     const data = insertSubscriberApiSchema.parse(req.body);
-    const subscriber = await subscriberService.subscribe(data);
-    
-    // Audit logging (A1)
-    recordAudit("CREATE", "subscriber", subscriber.id, null, { email: data.email });
+    const { subscriber, changed } = await subscriberService.subscribe(data);
 
-    res.status(201).json({
-        success: true,
-        message: "Subscribed successfully",
-        data: subscriber,
-    });
+    // Audit logging (A1)
+    if (changed) recordAudit("CREATE", "subscriber", subscriber.id, null, { email: data.email });
+
+    // Same response whether or not the address was already subscribed
+    res.status(201).json({ success: true, message: "Subscribed successfully" });
 }));
 
 const unsubscribeSchema = z.object({ email: z.string().email(), token: z.string().min(1) });

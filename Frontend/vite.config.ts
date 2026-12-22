@@ -98,18 +98,10 @@ export default defineConfig(({ mode }) => {
           // Admin-only: 3D background
           if (id.includes('/three/')) return 'vendor-three';
 
-          // Admin-only: charts + drag-and-drop + their transitive deps
-          // Intentionally routed to vendor-misc (not a separate chunk) to avoid
-          // Rollup placing the CJS interop helper here and creating a cross-dep
-          // from vendor-core → vendor-admin that forces 400KB on every page.
-          if (
-            id.includes('/recharts/') ||
-            id.includes('/d3-') ||
-            id.includes('/internmap/') ||
-            id.includes('/victory-vendor/') ||
-            id.includes('/react-smooth/') ||
-            id.includes('/decimal.js-light/')
-          ) return 'vendor-charts';
+          // Charts (recharts + d3) are deliberately NOT given a manual chunk: forcing them
+          // into one made the shared CJS helper live there, so every page, including the
+          // home page, had to download ~360 KB of chart code. Left to Rollup, they stay in
+          // the lazy admin chunk.
 
           if (
             id.includes('/react-redux/') ||

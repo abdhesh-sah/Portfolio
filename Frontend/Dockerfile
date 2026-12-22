@@ -1,42 +1,30 @@
-# Build stage
-FROM node:22-slim AS builder
+# Build from the repository root:  docker build -f Frontend/Dockerfile .
+# (the frontend depends on packages/shared and the root package-lock.json)
 
+# ---- Build stage ----
+FROM node:22-slim AS builder
 WORKDIR /app
 
-# Copy package files
-COPY package*.json ./
-
-# Install dependencies
+COPY package.json package-lock.json ./
+COPY Backend/package.json Backend/
+COPY Frontend/package.json Frontend/
+COPY packages/shared/package.json packages/shared/
 RUN npm ci
 
-# Copy configuration files
-COPY tsconfig*.json ./
-COPY vite.config.ts ./
-COPY tailwind.config.js ./
-COPY postcss.config.cjs ./
-COPY components.json ./
-COPY index.html ./
+COPY packages/shared/ packages/shared/
+COPY Frontend/ Frontend/
+# The frontend imports seed data from the backend folder for its offline fallback
+COPY Backend/src/seed-data.json Backend/src/seed-data.json
 
-# Copy source, public, scripts, and shared folders
-COPY src/ ./src/
-COPY public/ ./public/
-COPY scripts/ ./scripts/
-COPY packages/shared/ ./packages/shared/
+# Vite bakes these in at build time
+ARG VITE_API_URL
+ARG VITE_SENTRY_DSN
+ARG VITE_SENTRY_ENVIRONMENT
+RUN npm run build:frontend
 
-# Build the application
-RUN npm run build
-
-# Production stage - Serve with Nginx
+# ---- Serve with Nginx ----
 FROM nginx:stable-alpine
-
-# Copy built assets to nginx default html directory
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-# Copy custom nginx configuration
-COPY nginx.conf /etc/nginx/conf.d/default.conf
-
-# Expose port (80 is default for standard nginx image)
+COPY --from=builder /app/Frontend/dist /usr/share/nginx/html
+COPY Frontend/nginx.conf /etc/nginx/conf.d/default.conf
 EXPOSE 80
-
-# Start nginx
 CMD ["nginx", "-g", "daemon off;"]

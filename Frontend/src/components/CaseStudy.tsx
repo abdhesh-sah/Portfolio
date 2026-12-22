@@ -5,6 +5,7 @@ import { BookOpen, Calendar, ArrowLeft } from 'lucide-react';
 import { apiFetch } from '#src/lib/api-helpers';
 import { formatDate } from '#src/lib/utils/date';
 import { QUERY_KEYS } from '#src/lib/query-keys';
+import { renderCaseStudyHtml } from '#src/lib/utils/case-study-html';
 
 interface CaseStudyData {
     id: number;
@@ -87,7 +88,7 @@ export const CaseStudyViewer: React.FC<{ slug: string }> = ({ slug }) => {
             </p>
             <div
                 style={{ color: 'var(--text-secondary)', lineHeight: 1.8, fontSize: '1rem' }}
-                dangerouslySetInnerHTML={{ __html: data.content.replace(/\n/g, '<br/>') }}
+                dangerouslySetInnerHTML={{ __html: renderCaseStudyHtml(data.content) }}
             />
         </div>
     );

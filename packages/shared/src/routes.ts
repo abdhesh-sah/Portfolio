@@ -29,7 +29,6 @@ import {
     insertGuestbookApiSchema,
     siteSettingsSchema,
     insertSiteSettingsApiSchema,
-    subscriberSchema,
     insertSubscriberApiSchema,
 } from "./schema.js";
 
@@ -1075,9 +1074,8 @@ export const api = {
             description: "Subscribe to newsletter (public)",
             input: insertSubscriberApiSchema,
             responses: {
-                201: createSuccessResponse(subscriberSchema),
+                201: z.object({ success: z.boolean(), message: z.string() }),
                 400: errorSchemas.validation,
-                409: z.object({ message: z.string() }),
                 500: errorSchemas.internal,
             },
         },

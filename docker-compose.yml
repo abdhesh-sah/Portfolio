@@ -37,8 +37,8 @@ services:
 
   api:
     build:
-      context: ./Backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Backend/Dockerfile
     container_name: portfolio-api
     restart: always
     environment:
@@ -50,6 +50,8 @@ services:
       JWT_SECRET: ${JWT_SECRET}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ADMIN_EMAIL: ${ADMIN_EMAIL}
+      CONTACT_EMAIL: ${CONTACT_EMAIL}
       # Sentry configuration (optional, will use env vars if provided)
       SENTRY_DSN: ${SENTRY_DSN}
       SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-development}
@@ -65,15 +67,13 @@ services:
 
   frontend:
     build:
-      context: ./Frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: Frontend/Dockerfile
+      args:
+        VITE_API_URL: ${FRONTEND_VITE_API_URL:-http://localhost:5000}
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
+        VITE_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-development}
     container_name: portfolio-frontend
-    environment:
-      # These are build-time args for Vite, but Vite can also use runtime env
-      # if configured, though standard Vite build embeds them.
-      VITE_API_URL: ${FRONTEND_VITE_API_URL:-http://localhost:5000}
-      VITE_SENTRY_DSN: ${VITE_SENTRY_DSN}
-      VITE_SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-development}
     ports:
       - "3000:80"
     depends_on:

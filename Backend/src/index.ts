@@ -382,11 +382,8 @@ async function initDatabaseInBackground() {
   }
 
   if (!dbReady) {
-    logger.error({ context: "startup" }, "Database failed to become ready in the background. Server will remain in degraded mode.");
-    if (process.env.NODE_ENV === "test") {
-      process.exit(1);
-    }
-    return;
+    logger.error({ context: "startup" }, "Database failed to become ready in the background. Exiting so the host can restart the service.");
+    process.exit(1);
   }
 
   logger.info({ context: "startup" }, "Database is ready. Running migrations in background...");
@@ -405,10 +402,8 @@ async function initDatabaseInBackground() {
         logger.info({ context: "startup" }, "Retrying migrations in 5 seconds...");
         await new Promise(resolve => setTimeout(resolve, 5000));
       } else {
-        logger.error({ context: "startup" }, "Migrations failed after maximum attempts. Server will remain in degraded mode.");
-        if (process.env.NODE_ENV === "test") {
-          process.exit(1);
-        }
+        logger.error({ context: "startup" }, "Migrations failed after maximum attempts. Exiting so the host can restart the service.");
+        process.exit(1);
       }
     }
   }

@@ -6,3 +6,9 @@ node_modules
 **/coverage
 *.log
 .DS_Store
+.env
+.env.*
+!.env.example
+**/*.rdb
+**/e2e
+**/playwright-report

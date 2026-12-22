@@ -7,23 +7,28 @@ export class SubscriberService {
         this.subscriberRepository = new SubscriberRepository();
     }
 
+    /**
+     * Subscribing an already-active address is a harmless no-op: the caller gets the same
+     * outcome, so the form can't be used to find out who is on the list.
+     */
     async subscribe(data: { email: string; source?: string }) {
         const existing = await this.subscriberRepository.findByEmail(data.email);
-        
+
         if (existing) {
             if (existing.status === "active") {
-                throw new Error("Already subscribed");
+                return { subscriber: existing, changed: false };
             }
             // Re-activate if was unsubscribed
             await this.subscriberRepository.updateStatus(data.email, "active");
-            return { ...existing, status: "active" as const };
+            return { subscriber: { ...existing, status: "active" as const }, changed: true };
         }
 
-        return await this.subscriberRepository.create({
+        const subscriber = await this.subscriberRepository.create({
             email: data.email.toLowerCase(),
             source: data.source,
             status: "active",
         });
+        return { subscriber, changed: true };
     }
 
     async unsubscribe(email: string) {

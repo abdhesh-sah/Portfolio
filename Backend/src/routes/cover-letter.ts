@@ -10,7 +10,7 @@ import { getOpenRouterClient, getChatResponseContent, CHAT_MODELS } from "./chat
 import { validateBody } from "../middleware/validate.js";
 
 const generateSchema = z.object({
-    jobDescription: z.string().min(50, "Job description is too short to generate a meaningful letter."),
+    jobDescription: z.string().min(50, "Job description is too short to generate a meaningful letter.").max(8000, "Job description is too long (8,000 characters max)."),
 });
 
 const coverLetterLimiter = rateLimit({

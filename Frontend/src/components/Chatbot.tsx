@@ -389,6 +389,7 @@ export function Chatbot() {
                                 <input
                                     ref={inputRef}
                                     type="text"
+                                    maxLength={1000}
                                     value={input}
                                     onChange={(e) => setInput(e.target.value)}
                                     placeholder="Execute command..."

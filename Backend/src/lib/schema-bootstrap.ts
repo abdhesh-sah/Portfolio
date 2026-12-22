@@ -98,9 +98,7 @@ export async function bootstrapDatabaseSchema() {
                     analytics: !!check.rows[0].has_analytics,
                     reading_list: !!check.rows[0].has_reading_list
                 }, "Core tables missing after migration! Migrations failed to apply correctly.");
-                if (process.env.NODE_ENV === "test") {
-                    throw new Error("Migrations failed to create core tables (analytics or reading_list)");
-                }
+                throw new Error("Migrations failed to create core tables (analytics or reading_list)");
             } else {
                 logger.info({ context: "schema-bootstrap" }, "Core tables verified (analytics & reading_list)");
             }

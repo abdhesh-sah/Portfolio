@@ -301,6 +301,7 @@ export default function Resume() {
                                 </div>
                                 <textarea 
                                     value={jobDescription}
+                                    maxLength={8000}
                                     onChange={(e) => setJobDescription(e.target.value)}
                                     placeholder="Paste the job posting here... e.g. We are looking for a Senior React Engineer with experience in PostgreSQL and AWS..."
                                     className="w-full h-64 bg-neutral-100 dark:bg-neutral-950 border border-neutral-200 dark:border-neutral-800 rounded-2xl p-6 text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all resize-none font-sans leading-relaxed"

@@ -19,13 +19,13 @@ const MAX_CHAT_MESSAGES = 20; // Sliding window limit to prevent token abuse
 export const CHAT_CACHE_KEY = "chat:system-prompt";
 const CHAT_CACHE_TTL = 900; // 15 minutes
 
-const chatSchema = z.object({
+export const chatSchema = z.object({
     messages: z.array(z.object({
         role: z.enum(["user", "model"]),
         parts: z.array(z.object({
-            text: z.string().transform(str => DOMPurify.sanitize(str))
-        }))
-    }))
+            text: z.string().max(4000, "Message is too long").transform(str => DOMPurify.sanitize(str))
+        })).max(4)
+    })).max(50)
 });
 
 
@@ -214,8 +214,7 @@ export const registerChatRoutes = (router: Router) => {
         
         return res.status(503).json({
             success: false,
-            message: "Abdhesh's Digital Twin is currently resting or overloaded. Please try again in 30 seconds or reach out via the contact form!",
-            details: lastError instanceof Error ? lastError.message : "Service Unavailable"
+            message: "Abdhesh's Digital Twin is currently resting or overloaded. Please try again in 30 seconds or reach out via the contact form!"
         });
     }));
 
