@@ -1,8 +1,8 @@
 import { describe, it, expect } from "vitest";
 import request from "supertest";
 import { createTestApp } from "./test-app.js";
-import { env } from "../env.js";
 
+const testAdminPassword = process.env.TEST_ADMIN_PASSWORD ?? "1111111111111111";
 
 describe("Skills & Experiences API Integration Tests", () => {
     const app = createTestApp();
@@ -10,7 +10,7 @@ describe("Skills & Experiences API Integration Tests", () => {
     const getAuth = async () => {
         const loginRes = await request(app)
             .post("/api/v1/auth/login")
-            .send({ password: env.ADMIN_PASSWORD });
+            .send({ password: testAdminPassword });
 
         
         const cookies = loginRes.get("Set-Cookie")!;

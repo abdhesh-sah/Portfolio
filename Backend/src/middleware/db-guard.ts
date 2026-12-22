@@ -64,12 +64,9 @@ export function dbGuard(req: Request, res: Response, next: NextFunction): void {
         return;
     }
 
-    // Wrap res.on('finish') to track success/failure for the circuit breaker
-    // WARNING: This records a failure for any 5xx response, which can cause 
-    // false-positive circuit breaker trips if an application-level bug throws
-    // an unhandled 500 error while the database is actually healthy.
+    // Only database errors should affect database availability.
     res.on("finish", () => {
-        if (res.statusCode >= 500) {
+        if (res.locals.databaseFailure === true && res.statusCode >= 500) {
             logger.error({
                 context: "db-guard",
                 path: req.path,
@@ -78,7 +75,7 @@ export function dbGuard(req: Request, res: Response, next: NextFunction): void {
                 requestId: req.id,
             }, `Circuit breaker: recording failure for ${req.method} ${req.path} → ${res.statusCode}`);
             recordFailure();
-        } else {
+        } else if (res.statusCode < 500) {
             recordSuccess();
         }
     });

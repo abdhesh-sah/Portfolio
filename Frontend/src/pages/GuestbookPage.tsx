@@ -1,7 +1,7 @@
-import Navbar from "#src/components/Navbar";
-import Footer from "#src/components/Footer";
-import { SEO } from "#src/components/SEO";
-import { Guestbook } from "#src/components/Guestbook";
+import Navbar from "#src/components/layout/Navbar";
+import Footer from "#src/components/layout/Footer";
+import { SEO } from "#src/components/layout/SEO";
+import { Guestbook } from "#src/components/sections/Guestbook";
 import { useSiteSettings } from "#src/hooks/use-site-settings";
 
 export default function GuestbookPage() {

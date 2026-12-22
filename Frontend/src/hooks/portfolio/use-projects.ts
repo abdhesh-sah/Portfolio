@@ -4,7 +4,7 @@ import { fetchAndParse } from "./_fetch-helper";
 import { QUERY_KEYS } from "#src/lib/query-keys";
 import { usePersona } from "../use-persona";
 
-import seedData from "../../../../Backend/src/seed-data.json";
+import seedData from "../../../../Backend/src/data/seed-data.json";
 
 export function useProjects(sortBy: string = "default") {
   const { isDevMode } = usePersona();

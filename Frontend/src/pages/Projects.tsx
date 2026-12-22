@@ -3,9 +3,9 @@ import { m, AnimatePresence } from "framer-motion";
 import { useProjects } from "#src/hooks/use-portfolio";
 import { ProjectCard } from "#src/components/projects/ProjectCard";
 import { Search, Folder, LayoutGrid, Calendar, Eye } from "lucide-react";
-import Navbar from "#src/components/Navbar";
-import Footer from "#src/components/Footer";
-import { SEO } from "#src/components/SEO";
+import Navbar from "#src/components/layout/Navbar";
+import Footer from "#src/components/layout/Footer";
+import { SEO } from "#src/components/layout/SEO";
 import { useSiteSettings } from "#src/hooks/use-site-settings";
 
 export default function ProjectsPage() {

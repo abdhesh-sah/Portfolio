@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
-import { useTheme } from "../components/theme-provider";
+import { useTheme } from "../components/layout/theme-provider";
 
 export const useKeyboardShortcuts = () => {
   const { setDebugMode, debugMode } = useTheme();
   const bufferRef = useRef<string>("");
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {

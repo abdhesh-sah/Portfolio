@@ -2,7 +2,7 @@ import { useState, ReactNode, useEffect } from "react";
 import Sidebar from "#src/components/admin/Sidebar";
 import TopBar from "#src/components/admin/TopBar";
 import { useSiteSettings } from "#src/hooks/use-site-settings";
-import { ThemeProvider, useTheme } from "#src/components/theme-provider";
+import { ThemeProvider, useTheme } from "#src/components/layout/theme-provider";
 
 interface AdminLayoutProps {
     children: ReactNode;

@@ -36,8 +36,8 @@ export class EmailService {
      */
     private async enqueue(jobName: string, type: NotificationType, payload: EmailPayload) {
         if (!emailQueue) {
-            logger.warn({ jobName }, "Email queue not initialized, skipping email");
-            return;
+            logger.error({ jobName }, "Email queue not initialized");
+            throw new Error("Email queue is unavailable");
         }
 
         // attachment size guard (10MB) to prevent worker OOM
@@ -100,7 +100,8 @@ export class EmailService {
     }
 
     async sendTestimonialRequest(data: { clientName: string; clientEmail: string; projectTitle: string }) {
-        const testimonialUrl = `${env.FRONTEND_URL}/testimonials/new?client=${encodeURIComponent(data.clientName)}&project=${encodeURIComponent(data.projectTitle)}`;
+        if (!env.FRONTEND_URL) throw new Error("FRONTEND_URL is required for testimonial request emails");
+        const testimonialUrl = new URL("/#contact", env.FRONTEND_URL).toString();
 
         await this.enqueue("testimonial-request", "client-notification", {
             to: data.clientEmail,
@@ -109,12 +110,12 @@ export class EmailService {
                 <div style="font-family: sans-serif; max-width: 600px; margin: auto; padding: 20px; border: 1px solid #e2e8f0; border-radius: 12px;">
                     <h2 style="color: #4f46e5; margin-top: 0;">Testimonial Request</h2>
                     <p style="font-size: 14px; color: #64748b;">Hello ${escapeHtml(data.clientName)},</p>
-                    <p style="font-size: 14px; color: #64748b;">It was a pleasure working with you on <strong>${escapeHtml(data.projectTitle)}</strong>. I'd love to hear your feedback and would be honored if you could leave a short testimonial about our collaboration.</p>
+                    <p style="font-size: 14px; color: #64748b;">It was a pleasure working with you on <strong>${escapeHtml(data.projectTitle)}</strong>. I'd love to hear your feedback about our collaboration.</p>
                     
                     <div style="margin-top: 30px; text-align: center;">
                         <a href="${testimonialUrl}" 
                            style="background: #4f46e5; color: white; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; display: inline-block;">
-                            Leave a Testimonial
+                            Share Your Feedback
                         </a>
                     </div>
                     

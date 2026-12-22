@@ -2,7 +2,7 @@ import {
     Menu, Bell, Search, User, LogOut, ChevronRight, Sun, Moon, Settings, Globe, Clock
 } from "lucide-react";
 import { useAuth } from "#src/hooks/auth-context";
-import { useTheme } from "#src/components/theme-provider";
+import { useTheme } from "#src/components/layout/theme-provider";
 import { useState, useRef, useEffect } from "react";
 import { useMutationState } from "@tanstack/react-query";
 import { cn } from "#src/lib/utils";

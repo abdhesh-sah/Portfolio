@@ -12,7 +12,7 @@ import {
 import { Linkedin } from "#src/components/icons/brand-icons";
 import { motion, AnimatePresence } from "framer-motion";
 import { FormField, FormTextarea, EmptyState, AdminButton, LoadingSkeleton, FormSelect } from "#src/components/admin/AdminShared";
-import { OptimizedImage } from "#src/components/OptimizedImage";
+import { OptimizedImage } from "#src/components/widgets/OptimizedImage";
 
 function TestimonialRequestModal({ onClose }: { onClose: () => void }) {
     const { toast } = useToast();

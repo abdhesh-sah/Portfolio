@@ -1,4 +1,5 @@
 import { Router, Request, Response } from "express";
+import { createHash } from "crypto";
 import { z } from "zod";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
@@ -57,11 +58,12 @@ router.post("/login", authLimiter, asyncHandler(async (req: Request, res: Respon
         return;
     }
 
-    // There is one admin account, so every failed attempt counts against one lockout,
-    // whatever email was sent. The login form sends only a password.
+    // Keep an IP from locking the admin account out for every other visitor.
     const emailMatches = !email || email.toLowerCase() === env.ADMIN_EMAIL.toLowerCase();
-    const lockoutKey = "lockout:active:admin";
-    const countKey = "lockout:count:admin";
+    const clientIp = req.ip || req.socket.remoteAddress || "unknown";
+    const ipHash = createHash("sha256").update(clientIp).digest("hex");
+    const lockoutKey = `lockout:active:${ipHash}`;
+    const countKey = `lockout:count:${ipHash}`;
 
     if (redis && env.NODE_ENV !== "test") {
         const isLocked = await redis.get(lockoutKey);
@@ -209,14 +211,12 @@ router.post("/refresh", asyncHandler(async (req: Request, res: Response) => {
     const isValid = await validateRefreshToken(refreshToken);
 
     if (!isValid) {
-        // SECURITY: If a valid-looking JWT is reused after revocation, 
-        // it might indicate a theft. In high-sec apps, we might revoke the 
-        // entire family here. For now, we just reject.
+        // Recently rotated tokens are rejected without revoking the family during the grace window.
         return res.json({ success: false, message: "Invalid or expired refresh token" });
     }
 
     // 2. ROTATE: Revoke the old refresh token immediately (A3)
-    await revokeRefreshToken(refreshToken);
+    await revokeRefreshToken(refreshToken, { rotationGrace: true });
     
     // 3. Issue a new pair, keeping the family ID (fid) for continued rotation tracking
     const decodedToken = jwt.decode(refreshToken) as { fid?: string } | null;

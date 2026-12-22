@@ -1,6 +1,6 @@
 import express from "express";
 import cookieParser from "cookie-parser";
-import { registerRoutes } from "../routes.js";
+import { registerRoutes } from "../routes/index.js";
 
 /**
  * Creates a full Express app instance for integration testing.

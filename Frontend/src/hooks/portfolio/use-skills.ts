@@ -4,7 +4,7 @@ import { fetchAndParse } from "./_fetch-helper";
 import { QUERY_KEYS } from "#src/lib/query-keys";
 import { API_BASE_URL } from "#src/lib/api-helpers";
 
-import seedData from "../../../../Backend/src/seed-data.json";
+import seedData from "../../../../Backend/src/data/seed-data.json";
 
 export function useSkills() {
   const query = useQuery({

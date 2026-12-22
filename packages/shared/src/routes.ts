@@ -16,6 +16,7 @@ import {
     testimonialSchema,
     insertTestimonialApiSchema,
     articleSchema,
+    articleReactionApiSchema,
     articleWithRelatedSchema,
     insertArticleApiSchema,
     seoSettingsSchema,
@@ -716,7 +717,7 @@ export const api = {
             method: "POST" as const,
             path: "/api/v1/articles/:id/react",
             description: "Add reaction to article (public)",
-            input: z.object({ emoji: z.string().min(1) }),
+            input: articleReactionApiSchema,
             responses: {
                 200: createSuccessResponse(z.record(z.string(), z.number())),
                 400: errorSchemas.validation,

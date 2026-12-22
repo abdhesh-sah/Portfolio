@@ -75,6 +75,21 @@ export class ArticleService {
         return article;
     }
 
+    async getPublishedBySlug(slug: string): Promise<Article | null> {
+        const cacheKey = CacheService.key(FEATURE, SLUG_NAMESPACE, `published:${slug}`);
+        const article = await CacheService.getOrSet(cacheKey, CACHE_TTL, () =>
+            articleRepository.findPublishedBySlug(slug)
+        );
+
+        try {
+            await CacheService.track(TRACKED_KEYS, cacheKey);
+        } catch (err) {
+            logger.error({ err, cacheKey }, "Failed to track published article hit/miss");
+        }
+
+        return article;
+    }
+
     /**
      * Finds an article by its numeric ID.
      * @param id - The article ID

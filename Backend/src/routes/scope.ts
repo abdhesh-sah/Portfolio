@@ -11,7 +11,7 @@ import { isAuthenticated } from "../auth.js";
 const router = Router();
 
 // POST /api/v1/scope/request - Submit wizard data & queue job
-router.post("/request", aiLimiter, asyncHandler(async (req, res) => {
+router.post("/request", isAuthenticated, aiLimiter, asyncHandler(async (req, res) => {
     const validatedData = insertScopeRequestApiSchema.parse(req.body);
     const request = await scopeService.submitRequest(validatedData);
 

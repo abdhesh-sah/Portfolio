@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { m } from 'framer-motion';
 import { SkillNode, Connection } from './SkillTypes';
-import { useTheme } from '../theme-provider';
+import { useTheme } from '../layout/theme-provider';
 
 interface SkillsTreeSVGProps {
     highlightedConnections: Set<string>;

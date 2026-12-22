@@ -59,6 +59,7 @@ const envSchema = z.object({
     ADMIN_EMAIL: z.string().email(),
     CONTACT_EMAIL: z.string().email(),
     GEMINI_API_KEY: z.string().optional(),
+    GEMINI_MODEL: z.string().min(1).default("gemini-3.8-flash"),
     OPENROUTER_API_KEY: z.string().optional(),
     CLOUDINARY_CLOUD_NAME: z.string().optional(),
     CLOUDINARY_API_KEY: z.string().optional(),
@@ -67,7 +68,10 @@ const envSchema = z.object({
     SENTRY_DSN: z.string().optional(),
     SENTRY_ENVIRONMENT: z.string().optional(),
     RENDER_DEPLOY_HOOK_URL: z.string().url().optional(),
-    BACKEND_RENDER_URL: z.string().url().optional(),
+    BACKEND_RENDER_URL: z.string()
+        .transform(value => /^https?:\/\//i.test(value) ? value : `https://${value}`)
+        .pipe(z.string().url())
+        .optional(),
     GITHUB_USERNAME: z.string().optional(),
     GITHUB_TOKEN: z.string().optional(),
     TRUST_PROXY: z.string().default("1").transform(Number),

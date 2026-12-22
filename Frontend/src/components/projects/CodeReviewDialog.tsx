@@ -32,7 +32,7 @@ export const CodeReviewDialog: React.FC<CodeReviewDialogProps> = ({ projectId, i
     const [review, setReview] = useState<CodeReview | null>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const pollRef = useRef<NodeJS.Timeout | null>(null);
+    const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const clearPoll = () => {
         if (pollRef.current) {

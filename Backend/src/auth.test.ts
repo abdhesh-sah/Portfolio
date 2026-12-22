@@ -22,6 +22,19 @@ describe("session versions", () => {
         expect(await validateRefreshToken(await createRefreshToken())).toBe(true);
     });
 
+    it("gives refresh tokens a unique JWT ID, even when issued within the same second", async () => {
+        const [first, second] = await Promise.all([
+            createRefreshToken("shared-family"),
+            createRefreshToken("shared-family"),
+        ]);
+        const firstPayload = JSON.parse(Buffer.from(first.split(".")[1]!, "base64url").toString("utf8"));
+        const secondPayload = JSON.parse(Buffer.from(second.split(".")[1]!, "base64url").toString("utf8"));
+
+        expect(first).not.toBe(second);
+        expect(firstPayload.jti).toBeTruthy();
+        expect(secondPayload.jti).not.toBe(firstPayload.jti);
+    });
+
     it("rejects refresh tokens issued before 'revoke all', even the first time it is used", async () => {
         const old = await createRefreshToken();
         store.set("glob:admin_token_version", "1"); // what the first revoke-all does
@@ -33,6 +46,14 @@ describe("session versions", () => {
         const token = await createRefreshToken();
         await revokeRefreshToken(token);
         expect(await validateRefreshToken(token)).toBe(false);
+    });
+
+    it("does not revoke a token family when an old cookie is reused during rotation grace", async () => {
+        const token = await createRefreshToken("shared-family");
+        await revokeRefreshToken(token, { rotationGrace: true });
+
+        expect(await validateRefreshToken(token)).toBe(false);
+        expect(store.has("refresh_family_revoked:shared-family")).toBe(false);
     });
 
     it("stamps new access tokens with the current version", async () => {

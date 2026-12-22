@@ -16,15 +16,15 @@ export const getSitemap = async (_req: any, res: any) => { // eslint-disable-lin
 
     const [projects, articles] = await Promise.all([
       projectService.getAll(),
-      articleService.getAll()
+      articleService.getAll("published")
     ]);
 
     const staticPages = [
       "",
       "/projects",
-      "/articles",
-      "/about",
-      "/contact"
+      "/blog",
+      "/resume",
+      "/case-studies"
     ];
 
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -42,7 +42,7 @@ export const getSitemap = async (_req: any, res: any) => { // eslint-disable-lin
     // Projects
     projects.forEach(p => {
       xml += '  <url>\n';
-      xml += `    <loc>${baseUrl}/projects/${p.slug}</loc>\n`;
+      xml += `    <loc>${baseUrl}/project/${p.id}</loc>\n`;
       xml += '    <changefreq>monthly</changefreq>\n';
       xml += '    <priority>0.7</priority>\n';
       xml += '  </url>\n';
@@ -51,7 +51,7 @@ export const getSitemap = async (_req: any, res: any) => { // eslint-disable-lin
     // Articles
     articles.forEach(a => {
       xml += '  <url>\n';
-      xml += `    <loc>${baseUrl}/articles/${a.slug}</loc>\n`;
+      xml += `    <loc>${baseUrl}/blog/${a.slug}</loc>\n`;
       xml += '    <changefreq>monthly</changefreq>\n';
       xml += '    <priority>0.7</priority>\n';
       xml += '  </url>\n';

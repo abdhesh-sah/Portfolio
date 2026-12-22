@@ -11,10 +11,12 @@ import { insertGuestbookApiSchema } from "@portfolio/shared";
 
 const guestbookRoutes = Router();
 
+const toPublicEntry = <T extends { email?: string | null }>(entry: T) => ({ ...entry, email: null });
+
 // GET /guestbook - Fetch approved entries
 guestbookRoutes.get("/", cachePublic(60), asyncHandler(async (_req: Request, res: Response) => {
     const entries = await guestbookService.getMessages(true);
-    res.json(entries);
+    res.json(entries.map(toPublicEntry));
 }));
 
 // POST /guestbook - Submit a new entry
@@ -23,7 +25,7 @@ guestbookRoutes.post("/", guestbookLimiter, validateBody(insertGuestbookApiSchem
     res.status(201).json({
         success: true,
         message: "Thank you for your message! It will appear once approved.",
-        data: entry
+        data: toPublicEntry(entry)
     });
 }));
 
@@ -73,7 +75,7 @@ guestbookRoutes.post("/:id/react", guestbookLimiter, asyncHandler(async (req, re
     res.json({
         success: true,
         message: "Reaction added",
-        data: entry
+        data: toPublicEntry(entry)
     });
 }));
 

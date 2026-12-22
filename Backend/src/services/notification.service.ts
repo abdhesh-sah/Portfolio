@@ -1,10 +1,27 @@
+import { createHash } from "node:crypto";
 import { Resend } from "resend";
 import { env } from "../env.js";
 import { logger } from "../lib/logger.js";
 import { escapeHtml } from "../lib/escape.js";
 import { emailQueue } from "../lib/queue.js";
+import { redis } from "../lib/redis.js";
 
 export class NotificationService {
+    private async claimAutoReply(email: string): Promise<boolean> {
+        if (!redis) {
+            logger.warn({ context: "notification" }, "Redis unavailable; suppressing contact auto-reply");
+            return false;
+        }
+
+        const digest = createHash("sha256").update(email.trim().toLowerCase()).digest("hex");
+        try {
+            return await redis.set(`contact:auto-reply:${digest}`, "1", "EX", 86400, "NX") === "OK";
+        } catch (error) {
+            logger.error({ context: "notification", error }, "Failed to rate limit contact auto-reply");
+            return false;
+        }
+    }
+
     /**
      * Non-blocking fallback for emails when Redis/Queue is unavailable.
      */
@@ -67,25 +84,28 @@ export class NotificationService {
         const targetEmail = adminEmail || env.ADMIN_EMAIL;
         
         const queueEmail = async () => {
+            const shouldSendAutoReply = await this.claimAutoReply(message.email);
             if (emailQueue) {
                 try {
                     await emailQueue.add("send-contact-email", {
                         type: "contact-notification",
                         payload: { message, targetEmail }
                     });
-                    await emailQueue.add("send-auto-reply", {
-                        type: "auto-reply",
-                        payload: { message }
-                    });
+                    if (shouldSendAutoReply) {
+                        await emailQueue.add("send-auto-reply", {
+                            type: "auto-reply",
+                            payload: { message }
+                        });
+                    }
                 } catch (err) {
                     logger.error({ context: "notification", error: err }, "Failed to queue email. Using fallback.");
                     await this.sendDirectFallback("contact-notification", { message, targetEmail });
-                    await this.sendDirectFallback("auto-reply", { message });
+                    if (shouldSendAutoReply) await this.sendDirectFallback("auto-reply", { message });
                 }
             } else {
                 logger.warn({ context: "notification" }, "Queue missing. Using direct fallback.");
                 await this.sendDirectFallback("contact-notification", { message, targetEmail });
-                await this.sendDirectFallback("auto-reply", { message });
+                if (shouldSendAutoReply) await this.sendDirectFallback("auto-reply", { message });
             }
         };
 

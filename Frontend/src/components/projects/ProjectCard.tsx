@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { m, useReducedMotion } from "framer-motion";
 import { type Project } from "#shared/schema";
-import { OptimizedImage } from "#src/components/OptimizedImage";
+import { OptimizedImage } from "#src/components/widgets/OptimizedImage";
 import { staggerChild } from "#src/lib/animation";
 import { ExternalLink, ArrowRight, Folder, Eye, Sparkles, Flame } from "lucide-react";
 import { Github } from "#src/components/icons/brand-icons";

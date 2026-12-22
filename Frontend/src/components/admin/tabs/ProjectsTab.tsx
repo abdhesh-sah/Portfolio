@@ -6,7 +6,7 @@ import { Search, Plus, Trash2, Edit3, GripVertical, Check, ExternalLink, Layers,
 import { Github } from "#src/components/icons/brand-icons";
 import { FormField, EmptyState, FormSelect, FormCheckbox, AdminButton, LoadingSkeleton } from "../AdminShared";
 import { ImageUpload } from "../ImageUpload";
-import { OptimizedImage } from "#src/components/OptimizedImage";
+import { OptimizedImage } from "#src/components/widgets/OptimizedImage";
 import {
     DndContext,
     closestCenter,

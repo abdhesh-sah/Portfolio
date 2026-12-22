@@ -1,10 +1,10 @@
 import { lazy, Suspense, useEffect, useState, useMemo } from "react";
 import { m, AnimatePresence } from "framer-motion";
-import Navbar from "#src/components/Navbar";
-import Hero from "#src/components/Hero";
-import { SEO } from "#src/components/SEO";
-import SectionDivider from "#src/components/SectionDivider";
-import { ErrorBoundary } from "#src/components/ErrorBoundary";
+import Navbar from "#src/components/layout/Navbar";
+import Hero from "#src/components/sections/Hero";
+import { SEO } from "#src/components/layout/SEO";
+import SectionDivider from "#src/components/layout/SectionDivider";
+import { ErrorBoundary } from "#src/components/layout/ErrorBoundary";
 import { useScrollStore } from "#src/hooks/use-scroll-store";
 import { useSiteSettings } from "#src/hooks/use-site-settings";
 import { DEFAULT_SECTION_ORDER } from "#shared";
@@ -12,23 +12,23 @@ import React from "react";
 
 
 // Lazy-load below-the-fold sections to reduce initial bundle
-const About = lazy(() => import("#src/components/About"));
-const Skills = lazy(() => import("#src/components/Skills"));
-const WhyHireMe = lazy(() => import("#src/components/WhyHireMe"));
-const Services = lazy(() => import("#src/components/Services"));
-const EngineeringMindset = lazy(() => import("#src/components/EngineeringMindset"));
-const Projects = lazy(() => import("#src/components/Projects"));
-const CodeAndPractice = lazy(() => import("#src/components/CodeAndPractice"));
-const Experience = lazy(() => import("#src/components/Experience"));
-const Testimonials = lazy(() => import("#src/components/Testimonials"));
-const Contact = lazy(() => import("#src/components/Contact"));
-const Footer = lazy(() => import("#src/components/Footer"));
-const BackToTop = lazy(() => import("#src/components/BackToTop"));
+const About = lazy(() => import("#src/components/sections/About"));
+const Skills = lazy(() => import("#src/components/sections/Skills"));
+const WhyHireMe = lazy(() => import("#src/components/sections/WhyHireMe"));
+const Services = lazy(() => import("#src/components/sections/Services"));
+const EngineeringMindset = lazy(() => import("#src/components/sections/EngineeringMindset"));
+const Projects = lazy(() => import("#src/components/sections/Projects"));
+const CodeAndPractice = lazy(() => import("#src/components/sections/CodeAndPractice"));
+const Experience = lazy(() => import("#src/components/sections/Experience"));
+const Testimonials = lazy(() => import("#src/components/sections/Testimonials"));
+const Contact = lazy(() => import("#src/components/sections/Contact"));
+const Footer = lazy(() => import("#src/components/layout/Footer"));
+const BackToTop = lazy(() => import("#src/components/layout/BackToTop"));
 const SectionReveal = lazy(() => import("#src/components/animations/Reveal"));
-const Guestbook = lazy(() => import("#src/components/Guestbook").then(m => ({ default: m.Guestbook })));
-import { GithubHeatmap } from "#src/components/GithubHeatmap";
-import { ReadingList } from "#src/components/ReadingList";
-import { LiveActivityTicker } from "#src/components/LiveActivityTicker";
+const Guestbook = lazy(() => import("#src/components/sections/Guestbook").then(m => ({ default: m.Guestbook })));
+import { GithubHeatmap } from "#src/components/sections/GithubHeatmap";
+import { ReadingList } from "#src/components/sections/ReadingList";
+import { LiveActivityTicker } from "#src/components/sections/LiveActivityTicker";
 
 
 // Skeleton loading states that match section shapes
@@ -61,7 +61,7 @@ function SectionFallback() {
 }
 
 
-import { SuspenseErrorBoundary } from "#src/components/SuspenseErrorBoundary";
+import { SuspenseErrorBoundary } from "#src/components/layout/SuspenseErrorBoundary";
 
 function SafeSection({ children, name }: { children: React.ReactNode, name: string }) {
   return (

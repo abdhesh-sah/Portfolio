@@ -37,6 +37,7 @@ class VitalsService {
 
       const response = await fetch(url, { 
         method: "HEAD", 
+        redirect: "manual",
         signal: controller.signal,
         headers: { "User-Agent": "Portfolio-Vitals-Check/2.0" }
       });

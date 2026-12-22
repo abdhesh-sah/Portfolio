@@ -4,7 +4,7 @@ import { useToast } from "#src/hooks/use-toast";
 import { RichTextEditor } from "#src/components/admin/LazyRichTextEditor";
 
 import { ImageUpload } from "#src/components/admin/ImageUpload";
-import { OptimizedImage } from "#src/components/OptimizedImage";
+import { OptimizedImage } from "#src/components/widgets/OptimizedImage";
 import { apiFetch } from "#src/lib/api-helpers";
 import { queryClient } from "#src/lib/queryClient";
 import { clearQueryCache } from "#src/lib/query-cache-persister";

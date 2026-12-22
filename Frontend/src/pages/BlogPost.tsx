@@ -1,10 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useRef } from "react";
 import DOMPurify from "dompurify";
-import Navbar from "#src/components/Navbar";
-import Footer from "#src/components/Footer";
-import { SEO } from "#src/components/SEO";
-import { TableOfContents } from "#src/components/TableOfContents";
+import Navbar from "#src/components/layout/Navbar";
+import Footer from "#src/components/layout/Footer";
+import { SEO } from "#src/components/layout/SEO";
+import { TableOfContents } from "#src/components/widgets/TableOfContents";
 import { useSiteSettings } from "#src/hooks/use-site-settings";
 import { useCodeBlockCopy } from "#src/hooks/use-code-block-copy";
 import type { ArticleWithRelated } from "#shared/schema";
@@ -18,9 +18,9 @@ import { Twitter, Linkedin } from "#src/components/icons/brand-icons";
 import { Link } from "wouter";
 import { useArticle, useReactToArticle } from "#src/hooks/use-portfolio";
 
-import { OptimizedImage } from "#src/components/OptimizedImage";
-import { NewsletterSignup } from "#src/components/NewsletterSignup";
-import { ArticleReactions } from "#src/components/ArticleReactions";
+import { OptimizedImage } from "#src/components/widgets/OptimizedImage";
+import { NewsletterSignup } from "#src/components/widgets/NewsletterSignup";
+import { ArticleReactions } from "#src/components/widgets/ArticleReactions";
 
 function getPlainTextFromHtml(html: string): string {
     // Sanitize the HTML first to remove any potentially unsafe content

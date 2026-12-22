@@ -23,23 +23,25 @@ test.describe("AI & Backend Resilience", () => {
     await expect(errorText).not.toBeVisible();
   });
 
-  test("should handle chat initialization failure gracefully", async ({ page }) => {
-    // Intercept chat initialization
+  test("should show a helpful fallback when chat is unavailable", async ({ page }) => {
     await page.route("**/api/v1/chat", async (route) => {
       await route.fulfill({
         status: 503,
-        body: JSON.stringify({ error: "Initializing" }),
+        contentType: "application/json",
+        body: JSON.stringify({ message: "The assistant is starting up. Please try again shortly." }),
       });
     });
 
     await page.goto("/");
-    
-    // Find chat trigger
-    const chatBtn = page.locator('button').filter({ hasText: /Chat|Assistant|AI/i }).first();
-    if (await chatBtn.isVisible()) {
-      await chatBtn.click();
-      // Should show a "System starting" or similar user-friendly message
-      await expect(page.getByText(/starting|initializing|offline|moment/i).first()).toBeVisible({ timeout: 10000 });
-    }
+
+    const chatButton = page.getByRole("button", { name: "Initialize AI Assistant" });
+    await expect(chatButton).toBeVisible();
+    await chatButton.click();
+
+    const chatDialog = page.getByRole("dialog");
+    await expect(chatDialog).toBeVisible();
+    await chatDialog.getByPlaceholder("Execute command...").fill("Hello");
+    await chatDialog.getByRole("button", { name: "Send message" }).click();
+    await expect(chatDialog.getByText(/assistant is starting up.*try again shortly/i)).toBeVisible();
   });
 });

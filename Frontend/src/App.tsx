@@ -3,15 +3,15 @@ import { QueryClientProvider, useIsFetching, useIsMutating } from "@tanstack/rea
 import { Suspense, lazy, useEffect, useState, Component, type ReactNode } from "react";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "#src/components/ui/toaster";
-import { ThemeProvider } from "#src/components/theme-provider";
+import { ThemeProvider } from "#src/components/layout/theme-provider";
 import { AuthProvider, ProtectedRoute } from "#src/hooks/auth-context";
-import { ReloadPrompt } from "#src/components/ReloadPrompt";
-import { InstallPrompt } from "#src/components/InstallPrompt";
+import { ReloadPrompt } from "#src/components/widgets/ReloadPrompt";
+import { InstallPrompt } from "#src/components/widgets/InstallPrompt";
 import { LazyMotion, m, AnimatePresence } from "framer-motion";
 const loadFramerFeatures = () => import("#src/lib/framer-features").then(res => res.default);
 import { pageTransition, withReducedMotion } from "#src/lib/animation";
-import { useTheme } from "#src/components/theme-provider";
-import { CommandPalette } from "#src/components/CommandPalette";
+import { useTheme } from "#src/components/layout/theme-provider";
+import { CommandPalette } from "#src/components/widgets/CommandPalette";
 
 
 
@@ -83,9 +83,9 @@ class ChunkErrorBoundary extends Component<
 }
 
 // Lazy load heavy components
-const PlexusBackground = lazy(() => import("#src/components/PlexusBackground").then(m => ({ default: m.PlexusBackground })));
-const AnalyticsTracker = lazy(() => import("#src/components/AnalyticsTracker").then(m => ({ default: m.AnalyticsTracker })));
-const Chatbot = lazy(() => import("#src/components/Chatbot").then(m => ({ default: m.Chatbot })));
+const PlexusBackground = lazy(() => import("#src/components/layout/PlexusBackground").then(m => ({ default: m.PlexusBackground })));
+const AnalyticsTracker = lazy(() => import("#src/components/layout/AnalyticsTracker").then(m => ({ default: m.AnalyticsTracker })));
+const Chatbot = lazy(() => import("#src/components/widgets/Chatbot").then(m => ({ default: m.Chatbot })));
 
 // Eager-load Home for fast LCP — it no longer imports framer-motion directly
 import Home from "#src/pages/Home";
@@ -94,8 +94,8 @@ const ProjectsPage = lazy(() => import("#src/pages/Projects"));
 const BlogList = lazy(() => import("#src/pages/BlogList"));
 const BlogPost = lazy(() => import("#src/pages/BlogPost"));
 
-const CaseStudyListPage = lazy(() => import("#src/components/CaseStudy").then(m => ({ default: m.CaseStudyList })));
-const CaseStudyViewerPage = lazy(() => import("#src/components/CaseStudy").then(m => ({ default: m.CaseStudyViewer })));
+const CaseStudyListPage = lazy(() => import("#src/components/projects/CaseStudy").then(m => ({ default: m.CaseStudyList })));
+const CaseStudyViewerPage = lazy(() => import("#src/components/projects/CaseStudy").then(m => ({ default: m.CaseStudyViewer })));
 const GuestbookPage = lazy(() => import("#src/pages/GuestbookPage"));
 const ResumePage = lazy(() => import("#src/pages/Resume"));
 const SearchPage = lazy(() => import("#src/pages/SearchPage"));
@@ -117,7 +117,7 @@ function PageLoader() {
   );
 }
 
-import { ErrorBoundary } from "./components/ErrorBoundary";
+import { ErrorBoundary } from "./components/layout/ErrorBoundary";
 import { useSiteSettings } from "#src/hooks/use-site-settings";
 
 
@@ -335,8 +335,8 @@ function GlobalLoadingIndicator() {
 }
 
 
-import { TerminalOverlay } from "#src/components/TerminalOverlay";
-import { DebugOverlay } from "#src/components/DebugOverlay";
+import { TerminalOverlay } from "#src/components/widgets/TerminalOverlay";
+import { DebugOverlay } from "#src/components/widgets/DebugOverlay";
 
 // Main App component
 function App() {

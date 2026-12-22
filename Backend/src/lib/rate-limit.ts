@@ -118,4 +118,13 @@ export const aiLimiter = createLimiter({
     keyPrefix: "ai",
 });
 
+/**
+ * OG image rendering limiter: bounds the CPU cost of user-supplied image requests.
+ */
+export const ogGenerationLimiter = createLimiter({
+    windowMs: 60 * 1000,
+    max: 30,
+    message: "Too many image requests, please try again in a minute",
+    keyPrefix: "og-generation",
+});
 

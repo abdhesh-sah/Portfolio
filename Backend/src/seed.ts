@@ -12,7 +12,7 @@ import { testimonialService } from "./services/testimonial.service.js";
 import { portfolioServiceService } from "./services/portfolio-service.service.js";
 import type { Project, InsertProject, InsertSiteSettings, InsertTestimonial, InsertService } from "@portfolio/shared";
 
-import seedData from "./seed-data.json" with { type: "json" };
+import seedData from "./data/seed-data.json" with { type: "json" };
 import { logger } from "./lib/logger.js";
 
 function logSeed(message: string, level: "info" | "error" | "warn" = "info") {

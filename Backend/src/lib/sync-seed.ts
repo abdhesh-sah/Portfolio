@@ -6,8 +6,8 @@ import { logger } from './logger.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Relative path from Backend/src/lib to Backend/src/seed-data.json is ../seed-data.json
-const SEED_DATA_PATH = path.resolve(__dirname, '../seed-data.json');
+// Seed data is kept under src/data and copied alongside compiled sources.
+const SEED_DATA_PATH = path.resolve(__dirname, '../data/seed-data.json');
 
 export type SeedDataType = 
   | 'siteSettings' 

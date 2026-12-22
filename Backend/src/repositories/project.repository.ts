@@ -1,4 +1,4 @@
-import { eq, asc, desc, inArray, sql, type InferInsertModel, type InferSelectModel } from "drizzle-orm";
+import { eq, and, asc, desc, inArray, sql, type InferInsertModel, type InferSelectModel } from "drizzle-orm";
 import { db } from "../db.js";
 import { projectsTable, type Project, type InsertProject } from "@portfolio/shared";
 
@@ -46,11 +46,26 @@ export class ProjectRepository {
         return result ? this.transformProject(result as DbProject) : null;
     }
 
+    async findByIds(ids: number[]): Promise<Project[]> {
+        if (ids.length === 0) return [];
+        const results = await db.select().from(projectsTable).where(inArray(projectsTable.id, ids));
+        return results.map(project => this.transformProject(project as DbProject));
+    }
+
     async findBySlug(slug: string): Promise<Project | null> {
         const [result] = await db
             .select()
             .from(projectsTable)
             .where(eq(projectsTable.slug, slug))
+            .limit(1);
+        return result ? this.transformProject(result as DbProject) : null;
+    }
+
+    async findPublicBySlug(slug: string): Promise<Project | null> {
+        const [result] = await db
+            .select()
+            .from(projectsTable)
+            .where(and(eq(projectsTable.slug, slug), eq(projectsTable.isHidden, false)))
             .limit(1);
         return result ? this.transformProject(result as DbProject) : null;
     }

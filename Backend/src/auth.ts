@@ -45,6 +45,7 @@ export async function revokeToken(token: string) {
 // Validation is stateless. Redis is used only for optional revocation on logout.
 
 const REFRESH_TOKEN_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
+const REFRESH_TOKEN_ROTATION_GRACE_SECONDS = 10;
 
 /** Current global session version. It is 0 until the first "revoke all". */
 async function getTokenVersion(): Promise<number> {
@@ -70,7 +71,7 @@ export async function createRefreshToken(familyId?: string): Promise<string> {
     return jwt.sign(
         { role: "admin", type: "refresh", fid: familyId || crypto.randomUUID(), v: await getTokenVersion() },
         env.JWT_REFRESH_SECRET,
-        { expiresIn: "7d" }
+        { expiresIn: "7d", jwtid: crypto.randomUUID() }
     );
 }
 
@@ -81,6 +82,7 @@ interface RefreshTokenPayload {
     role: string;
     type: string;
     fid: string;
+    jti?: string;
     v?: number;
     iat: number;
     exp: number;
@@ -106,6 +108,12 @@ export async function validateRefreshToken(token: string): Promise<boolean> {
         // 2. Check if this SPECIFIC token is revoked
         const isRevoked = await redis.get(`refresh_revoked:${tokenHash}`);
         if (isRevoked) {
+            const isRecentlyRotated = await redis.get(`refresh_rotation_grace:${tokenHash}`);
+            if (isRecentlyRotated) {
+                logger.warn({ context: "auth", familyId: decoded.fid }, "Rejected a recently rotated refresh token without revoking its family");
+                return false;
+            }
+
             // SECURITY: REUSE DETECTED. Revoke the entire family (A3).
             if (decoded.fid) {
                 await redis.set(`refresh_family_revoked:${decoded.fid}`, "1", "EX", REFRESH_TOKEN_TTL_SECONDS);
@@ -134,17 +142,28 @@ export async function validateRefreshToken(token: string): Promise<boolean> {
 }
 
 /**
- * Revokes a refresh token and optionally its entire family.
+ * Revokes a refresh token, optionally allowing a brief rotation grace or revoking its family.
  */
-export async function revokeRefreshToken(token: string, revokeFamily = false): Promise<void> {
+export async function revokeRefreshToken(
+    token: string,
+    options: { revokeFamily?: boolean; rotationGrace?: boolean } = {}
+): Promise<void> {
     if (!redis) return;
     try {
         const decoded = jwt.decode(token) as { fid?: string } | null;
         const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
-        
+        if (options.rotationGrace) {
+            await redis.set(
+                `refresh_rotation_grace:${tokenHash}`,
+                "1",
+                "EX",
+                REFRESH_TOKEN_ROTATION_GRACE_SECONDS
+            );
+        }
+
         await redis.set(`refresh_revoked:${tokenHash}`, "1", "EX", REFRESH_TOKEN_TTL_SECONDS);
         
-        if (revokeFamily && decoded?.fid) {
+        if (options.revokeFamily && decoded?.fid) {
             await redis.set(`refresh_family_revoked:${decoded.fid}`, "1", "EX", REFRESH_TOKEN_TTL_SECONDS);
         }
     } catch (_err) {

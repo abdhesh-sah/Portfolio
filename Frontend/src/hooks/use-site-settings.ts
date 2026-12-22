@@ -4,7 +4,7 @@ import { siteSettingsSchema } from "#shared";
 import type { SiteSettings, InsertSiteSettings } from "#shared";
 import { QUERY_KEYS } from "#src/lib/query-keys";
 
-import seedData from "../../../Backend/src/seed-data.json";
+import seedData from "../../../Backend/src/data/seed-data.json";
 
 export function useSiteSettings(): UseQueryResult<SiteSettings> {
     const query = useQuery<SiteSettings>({

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import express from "express";
 import request from "supertest";
+import { getHttpErrorStatus } from "../lib/error-classification.js";
 
 const repo = vi.hoisted(() => ({
     findByEmail: vi.fn(),
@@ -30,6 +31,10 @@ import { buildUnsubscribeUrl } from "../lib/unsubscribe-token.js";
 const app = express();
 app.use(express.json());
 app.use("/api/v1", subscribersRouter);
+app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    void _next;
+    res.status(getHttpErrorStatus(error)).json({ message: "Request failed" });
+});
 
 const signedLink = (email: string) => new URL(buildUnsubscribeUrl("http://x", email));
 
@@ -56,6 +61,12 @@ describe("subscribers routes", () => {
         expect(res.status).toBe(201);
         expect(res.body).toEqual({ success: true, message: "Subscribed successfully" });
         expect(audit).not.toHaveBeenCalled();
+    });
+
+    it("returns 400 for malformed subscribe requests", async () => {
+        const response = await request(app).post("/api/v1/subscribe").send({});
+        expect(response.status).toBe(400);
+        expect(repo.findByEmail).not.toHaveBeenCalled();
     });
 
     it("refuses to unsubscribe without a valid token", async () => {

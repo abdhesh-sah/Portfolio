@@ -4,7 +4,7 @@ import { env } from "./env.js";
 import { createServer } from "http";
 import cors from "cors";
 import helmet from "helmet";
-import { registerRoutes } from "./routes.js";
+import { registerRoutes } from "./routes/index.js";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import { checkDatabaseHealth } from "./db.js";
@@ -19,6 +19,7 @@ import { startHealthMonitor, stopHealthMonitor } from "./lib/circuit-breaker.js"
 import { dbGuard } from "./middleware/db-guard.js";
 import { timeoutGuard } from "./middleware/timeout.js";
 import { versionGuard } from "./middleware/version-guard.js";
+import { getHttpErrorStatus, isDatabaseError } from "./lib/error-classification.js";
 
 import { randomUUID } from "crypto";
 
@@ -101,7 +102,7 @@ app.use(
 
     const isAllowed = allowedOrigins.includes(origin) ||
       (process.env.NODE_ENV !== "production" && (origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:") || origin.startsWith("http://[::1]:"))) ||
-      (process.env.BACKEND_RENDER_URL ? origin === process.env.BACKEND_RENDER_URL : false);
+      (env.BACKEND_RENDER_URL ? origin === env.BACKEND_RENDER_URL : false);
 
     if (isAllowed) {
       callback(null, {
@@ -471,9 +472,13 @@ async function startServer() {
     // Global Error Handler
     app.use(
       (error: unknown, req: Request, res: Response, _next: NextFunction) => { // eslint-disable-line @typescript-eslint/no-unused-vars
-        const err = error as Error & { status?: number; statusCode?: number; errors?: unknown };
-        const status = err.status || err.statusCode || 500;
+        const err = error instanceof Error ? error as Error & { status?: number; statusCode?: number; errors?: unknown } : new Error("Unknown error");
+        const status = getHttpErrorStatus(error);
         const message = (status === 500 && process.env.NODE_ENV !== "development") ? "Internal Server Error" : err.message;
+
+        if (isDatabaseError(error)) {
+          res.locals.databaseFailure = true;
+        }
 
         logger.error({
           requestId: req.id,

@@ -14,19 +14,24 @@ A robust and scalable backend for a personal portfolio website, built with Node.
 ## 📁 Project Structure
 
 ```text
-├── shared/             # Shared logic between Frontend & Backend
-│   ├── routes.ts       # Central API route definitions
-│   └── schema.ts       # Drizzle & Zod schemas
-├── src/
-│   ├── routes/         # Route implementations
-│   ├── create-tables.ts # Database initialization
-│   ├── db.ts           # Database connection setup
-│   ├── index.ts        # Server entry point
-│   ├── routes.ts       # Main API route registration
-│   ├── seed.ts         # Initial database seeding
-│   └── storage.ts      # Database abstraction layer
-├── drizzle.config.ts   # Drizzle migration configuration
-└── tsconfig.json       # TypeScript configuration
+Portfolio/
+├── Backend/
+│   ├── src/
+│   │   ├── routes/      # Route implementations and registration
+│   │   │   └── index.ts # Main API route registration
+│   │   ├── create-tables.ts
+│   │   ├── db.ts
+│   │   ├── index.ts     # Server entry point
+│   │   ├── seed.ts
+│   │   └── storage.ts
+│   ├── drizzle.config.ts
+│   └── tsconfig.json
+└── packages/
+    └── shared/src/
+        ├── routes.ts    # Central API route definitions
+        └── schema/      # Drizzle tables and domain Zod schemas
+            ├── index.ts # Public schema exports
+            └── tables.ts
 ```
 
 ## ✨ Key Features

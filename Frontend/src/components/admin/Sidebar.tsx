@@ -7,7 +7,7 @@ import {
 import { cn } from "#src/lib/utils";
 import { useSiteSettings } from "#src/hooks/use-site-settings";
 import { useAdminSubscribers } from "#src/hooks/use-portfolio";
-import { OptimizedImage } from "#src/components/OptimizedImage";
+import { OptimizedImage } from "#src/components/widgets/OptimizedImage";
 
 interface SidebarProps {
     collapsed: boolean;

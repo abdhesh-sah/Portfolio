@@ -10,7 +10,7 @@ import { emailService } from "../services/email.service.js";
 import { CacheService } from "../lib/cache.js";
 import { z } from "zod";
 import { isAdmin } from "../auth.js";
-import { validateSafeUrl } from "../lib/url-validator.js";
+import { fetchSafeUrl } from "../lib/safe-fetch.js";
 import { buildUnsubscribeUrl } from "../lib/unsubscribe-token.js";
 
 const subscriberService = new SubscriberService();
@@ -63,19 +63,7 @@ export function registerAdminRoutes(app: Router) {
             }
 
             try {
-                const { url, resolvedIp } = await validateSafeUrl(env.RENDER_DEPLOY_HOOK_URL);
-                const parsedUrl = new URL(url);
-
-                // For DNS rebinding prevention, connect to the resolved IP directly
-                // but keep the original Host header for the server.
-                const requestUrl = url.replace(parsedUrl.hostname, resolvedIp);
-
-                const response = await fetch(requestUrl, {
-                    method: "POST",
-                    headers: {
-                        "Host": parsedUrl.hostname
-                    }
-                });
+                const response = await fetchSafeUrl(env.RENDER_DEPLOY_HOOK_URL, { method: "POST" });
 
                 if (!response.ok) {
                     const errorText = await response.text();

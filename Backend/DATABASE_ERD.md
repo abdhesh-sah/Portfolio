@@ -4,7 +4,7 @@ This document describes the database schema used in the Portfolio project, manag
 
 ## Overview
 
-The database uses PostgreSQL with Drizzle ORM. The schema is defined in [schema.ts](../packages/shared/src/schema.ts).
+The database uses PostgreSQL with Drizzle ORM. Its table definitions are in [tables.ts](../packages/shared/src/schema/tables.ts), with domain API schemas re-exported from [schema/index.ts](../packages/shared/src/schema/index.ts).
 
 ## Tables
 

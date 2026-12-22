@@ -1,4 +1,4 @@
-import { eq, desc, sql, inArray } from "drizzle-orm";
+import { eq, and, desc, sql, inArray } from "drizzle-orm";
 import { db } from "../db.js";
 import { articlesTable, articleTagsTable, type Article, type InsertArticle } from "@portfolio/shared";
 import type { InferInsertModel } from "drizzle-orm";
@@ -39,6 +39,20 @@ export class ArticleRepository {
 
     async findBySlug(slug: string): Promise<Article | null> {
         const [article] = await db.select().from(articlesTable).where(eq(articlesTable.slug, slug)).limit(1);
+        if (!article) return null;
+
+        const tags = await db.select().from(articleTagsTable).where(eq(articleTagsTable.articleId, article.id));
+        return {
+            ...article,
+            reactions: article.reactions || {},
+            tags: tags.map(t => t.tag)
+        } as Article;
+    }
+
+    async findPublishedBySlug(slug: string): Promise<Article | null> {
+        const [article] = await db.select().from(articlesTable).where(
+            and(eq(articlesTable.slug, slug), eq(articlesTable.status, "published"))
+        ).limit(1);
         if (!article) return null;
 
         const tags = await db.select().from(articleTagsTable).where(eq(articleTagsTable.articleId, article.id));

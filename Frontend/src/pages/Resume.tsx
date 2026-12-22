@@ -10,7 +10,7 @@ import { format } from "date-fns";
 import { apiFetch } from "#src/lib/api-helpers";
 import { Sparkles, FileText } from "lucide-react";
 import { cn } from "#src/lib/utils";
-import { SkillAnalysisPanel } from "#src/components/SkillAnalysisPanel";
+import { SkillAnalysisPanel } from "#src/components/skills/SkillAnalysisPanel";
 import { AdminButton } from "#src/components/admin/AdminShared";
 import { trackEngagementMilestone } from "#src/lib/analytics";
 

@@ -28,6 +28,7 @@ services:
         sync: false # Set manually once in Render dashboard
       - key: FRONTEND_URL
         sync: false # Set to your Frontend URL after first deployment
+      # Render's host omits the scheme; Backend/src/env.ts normalizes it to HTTPS.
       - key: BACKEND_RENDER_URL
         fromService:
           name: portfolio-backend

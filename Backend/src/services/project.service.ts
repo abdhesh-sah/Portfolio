@@ -66,6 +66,11 @@ export class ProjectService {
         return CacheService.getOrSet(key, CACHE_TTL, () => projectRepository.findBySlug(slug));
     }
 
+    async getPublicBySlug(slug: string): Promise<Project | null> {
+        const key = CacheService.key(FEATURE, ITEM_NAMESPACE, `public:${slug}`);
+        return CacheService.getOrSet(key, CACHE_TTL, () => projectRepository.findPublicBySlug(slug));
+    }
+
     /**
      * Creates a new project and invalidates related caches.
      * @param data - The project data to create
@@ -84,8 +89,9 @@ export class ProjectService {
      * @returns The updated project
      */
     async update(id: number, data: Partial<InsertProject>): Promise<Project> {
+        const previous = await projectRepository.findById(id);
         const project = await projectRepository.update(id, data);
-        await this.invalidateCache(id);
+        await this.invalidateCache([id], [previous?.slug, project.slug]);
         return project;
     }
 
@@ -94,8 +100,9 @@ export class ProjectService {
      * @param id - The project ID to delete
      */
     async delete(id: number): Promise<void> {
+        const project = await projectRepository.findById(id);
         await projectRepository.delete(id);
-        await this.invalidateCache(id);
+        await this.invalidateCache([id], [project?.slug]);
     }
 
     /**
@@ -103,8 +110,9 @@ export class ProjectService {
      * @param ids - Array of project IDs to delete
      */
     async bulkDelete(ids: number[]): Promise<void> {
+        const projects = await projectRepository.findByIds(ids);
         await projectRepository.bulkDelete(ids);
-        await this.invalidateCache();
+        await this.invalidateCache(ids, projects.map(project => project.slug));
     }
 
     /**
@@ -113,8 +121,9 @@ export class ProjectService {
      * @param status - The new status value to apply
      */
     async bulkUpdateStatus(ids: number[], status: Project["status"]): Promise<void> {
+        const projects = await projectRepository.findByIds(ids);
         await projectRepository.bulkUpdateStatus(ids, status);
-        await this.invalidateCache();
+        await this.invalidateCache(ids, projects.map(project => project.slug));
     }
 
     /**
@@ -122,21 +131,26 @@ export class ProjectService {
      * @param ids - Array of project IDs in the desired display order
      */
     async updateReorder(ids: number[]): Promise<void> {
+        const projects = await projectRepository.findByIds(ids);
         await projectRepository.reorder(ids);
-        await this.invalidateCache();
+        await this.invalidateCache(ids, projects.map(project => project.slug));
     }
 
-    private async invalidateCache(id?: number) {
+    private async invalidateCache(ids: number[] = [], slugs: Array<string | undefined> = []) {
         try {
             // Use tracked keys to invalidate all list variants (default, views, admin)
             await CacheService.invalidateTracked(TRACKED_KEYS);
             await CacheService.invalidate(CHAT_CACHE_KEY);
             
-            if (id !== undefined) {
-                await CacheService.invalidate(CacheService.key(FEATURE, ITEM_NAMESPACE, id));
-            }
+            await Promise.all(ids.flatMap(id => [
+                CacheService.invalidate(CacheService.key(FEATURE, ITEM_NAMESPACE, id)),
+            ]));
+            await Promise.all(slugs.filter((slug): slug is string => Boolean(slug)).flatMap(slug => [
+                CacheService.invalidate(CacheService.key(FEATURE, ITEM_NAMESPACE, slug)),
+                CacheService.invalidate(CacheService.key(FEATURE, ITEM_NAMESPACE, `public:${slug}`)),
+            ]));
         } catch (err) {
-            logger.error({ err, id, feature: FEATURE }, "Failed to invalidate cache");
+            logger.error({ err, ids, slugs, feature: FEATURE }, "Failed to invalidate cache");
         }
     }
 

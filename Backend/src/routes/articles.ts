@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { insertArticleApiSchema, updateArticleApiSchema, type Article } from "@portfolio/shared";
+import { articleReactionApiSchema, insertArticleApiSchema, updateArticleApiSchema, type Article } from "@portfolio/shared";
 import { isAuthenticated, isAdmin, checkAuthStatus } from "../auth.js";
 import { asyncHandler } from "../lib/async-handler.js";
 import { parseIntParam } from "../lib/params.js";
@@ -188,7 +188,7 @@ articlesRouter.post(
         const id = parseIntParam(res, req.params.id, "article ID");
         if (id === null) return;
         
-        const { emoji } = z.object({ emoji: z.string().min(1) }).parse(req.body);
+        const { emoji } = articleReactionApiSchema.parse(req.body);
         const article = await articleService.addReaction(id, emoji);
 
         res.json({

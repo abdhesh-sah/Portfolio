@@ -9,17 +9,41 @@ import DOMPurify from "isomorphic-dompurify";
 const FEATURE = "guestbook";
 const LIST_NAMESPACE = "list";
 const CACHE_TTL = 3600;
+const APPROVED_PUBLIC_CACHE_VERSION = "approved-public-v2";
+const LEGACY_APPROVED_CACHE_KEY = CacheService.key(FEATURE, LIST_NAMESPACE, "approved");
+const PUBLIC_ENTRY_FIELDS = {
+    id: guestbookTable.id,
+    name: guestbookTable.name,
+    content: guestbookTable.content,
+    isApproved: guestbookTable.isApproved,
+    reactions: guestbookTable.reactions,
+    createdAt: guestbookTable.createdAt,
+};
 
 export class GuestbookService {
+    private legacyApprovedCacheInvalidation: Promise<void> | null = null;
+
     async getMessages(onlyApproved = true) {
-        const key = CacheService.key(FEATURE, LIST_NAMESPACE, onlyApproved ? "approved" : "all");
+        if (onlyApproved) {
+            if (!this.legacyApprovedCacheInvalidation) {
+                this.legacyApprovedCacheInvalidation = CacheService.invalidate(LEGACY_APPROVED_CACHE_KEY);
+            }
+            await this.legacyApprovedCacheInvalidation;
+        }
+
+        const key = CacheService.key(FEATURE, LIST_NAMESPACE, onlyApproved ? APPROVED_PUBLIC_CACHE_VERSION : "all");
 
         return CacheService.getOrSet(key, CACHE_TTL, async () => {
             try {
-                const query = onlyApproved
-                    ? db.select().from(guestbookTable).where(eq(guestbookTable.isApproved, true))
-                    : db.select().from(guestbookTable);
-                return await query.orderBy(desc(guestbookTable.createdAt));
+                if (onlyApproved) {
+                    const entries = await db.select(PUBLIC_ENTRY_FIELDS)
+                        .from(guestbookTable)
+                        .where(eq(guestbookTable.isApproved, true))
+                        .orderBy(desc(guestbookTable.createdAt));
+                    return entries.map(entry => ({ ...entry, email: null }));
+                }
+
+                return await db.select().from(guestbookTable).orderBy(desc(guestbookTable.createdAt));
             } catch (error) {
                 logger.error({ context: "guestbook-service", error }, "Error fetching guestbook messages");
                 throw error;
@@ -97,7 +121,7 @@ export class GuestbookService {
                     )`
                 })
                 .where(sql`${guestbookTable.id} = ${id} AND ${guestbookTable.isApproved} = true`)
-                .returning();
+                .returning(PUBLIC_ENTRY_FIELDS);
 
             if (!updated) {
                 const error = new Error("Approved guestbook entry not found") as Error & { status?: number };
@@ -110,7 +134,7 @@ export class GuestbookService {
             } catch (err) {
                 logger.error({ err, id }, "Failed to invalidate guestbook cache after reaction");
             }
-            return updated;
+            return { ...updated, email: null };
         } catch (error) {
             logger.error({ context: "guestbook-service", error, id, emoji }, "Error adding reaction to guestbook message");
             throw error;
@@ -133,9 +157,9 @@ export class GuestbookService {
     }
 
     private async invalidateCache() {
-        const keyApproved = CacheService.key(FEATURE, LIST_NAMESPACE, "approved");
+        const keyApproved = CacheService.key(FEATURE, LIST_NAMESPACE, APPROVED_PUBLIC_CACHE_VERSION);
         const keyAll = CacheService.key(FEATURE, LIST_NAMESPACE, "all");
-        await CacheService.invalidate(keyApproved, keyAll);
+        await CacheService.invalidate(LEGACY_APPROVED_CACHE_KEY, keyApproved, keyAll);
     }
 }
 

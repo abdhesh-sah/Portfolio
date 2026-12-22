@@ -4,7 +4,7 @@ import { articleRepository } from "../repositories/article.repository.js";
 import { settingsRepository } from "../repositories/settings.repository.js";
 import { seoSettingsRepository } from "../repositories/seo-settings.repository.js";
 import { UploadService } from "./upload.service.js";
-import { validateSafeUrl } from "../lib/url-validator.js";
+import { fetchSafeUrl } from "../lib/safe-fetch.js";
 import { logger } from "../lib/logger.js";
 
 export interface OptimizationStats {
@@ -78,7 +78,7 @@ export class BulkImageService {
         const controller = new AbortController();
         const id = setTimeout(() => controller.abort(), timeout);
         try {
-            const response = await fetch(url, { signal: controller.signal });
+            const response = await fetchSafeUrl(url, { signal: controller.signal });
             clearTimeout(id);
             return response;
         } catch (error) {
@@ -93,13 +93,8 @@ export class BulkImageService {
 
         if (!this.isCloudinary(url)) {
             try {
-                // SSRF Prevention: Validate URL and pin the resolution
-                const { url: safeUrl, resolvedIp } = await validateSafeUrl(url);
-                const parsedUrl = new URL(safeUrl);
-                const requestUrl = safeUrl.replace(parsedUrl.hostname, resolvedIp);
-
-                // Try to migrate external image to Cloudinary
-                const response = await this.fetchWithTimeout(requestUrl);
+                // Try to migrate external image to Cloudinary with a pinned DNS resolution.
+                const response = await this.fetchWithTimeout(url);
                 if (!response.ok) throw new Error(`Failed to fetch external image: ${response.statusText}`);
 
                 // File Upload Prevention: Verify content is an image (case-insensitive)

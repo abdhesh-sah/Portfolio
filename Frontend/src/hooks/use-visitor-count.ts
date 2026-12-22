@@ -9,7 +9,7 @@ export function useVisitorCount() {
     const [isPolling, setIsPolling] = useState(false);
     const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
     const eventSourceRef = useRef<EventSource | null>(null);
-    const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+    const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const fetchPolling = useCallback(async () => {
         try {
@@ -26,7 +26,7 @@ export function useVisitorCount() {
 
     useEffect(() => {
         let retryCount = 0;
-        let pollInterval: NodeJS.Timeout | null = null;
+        let pollInterval: ReturnType<typeof setTimeout> | null = null;
         const maxRetries = 3;
 
         const connect = () => {

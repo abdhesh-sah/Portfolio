@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef } from "react";
 import type { Article } from "#shared/schema";
-import Navbar from "#src/components/Navbar";
-import Footer from "#src/components/Footer";
-import { SEO } from "#src/components/SEO";
+import Navbar from "#src/components/layout/Navbar";
+import Footer from "#src/components/layout/Footer";
+import { SEO } from "#src/components/layout/SEO";
 import { useArticles, useArticleSearch } from "#src/hooks/use-portfolio";
 import { useSiteSettings } from "#src/hooks/use-site-settings";
 import { m } from "framer-motion";
@@ -14,8 +14,8 @@ import { Skeleton } from "#src/components/ui/skeleton.tsx";
 import { Eye, Clock } from "lucide-react";
 
 import { formatDate } from "#src/lib/utils/date";
-import { OptimizedImage } from "#src/components/OptimizedImage";
-import { NewsletterSignup } from "#src/components/NewsletterSignup";
+import { OptimizedImage } from "#src/components/widgets/OptimizedImage";
+import { NewsletterSignup } from "#src/components/widgets/NewsletterSignup";
 
 function BlogCard({ article }: { article: Article }) {
     return (

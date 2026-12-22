@@ -5,7 +5,7 @@ import { logger } from "./logger.js";
 const genAI = env.GEMINI_API_KEY ? new GoogleGenerativeAI(env.GEMINI_API_KEY) : null;
 
 export const aiClient = {
-    async generateContent(prompt: string, modelName = "gemini-1.5-flash") {
+    async generateContent(prompt: string, modelName = env.GEMINI_MODEL) {
         if (!genAI) {
             throw new Error("GEMINI_API_KEY not configured");
         }
@@ -21,7 +21,7 @@ export const aiClient = {
         }
     },
 
-    async generateJSON<T>(prompt: string, modelName = "gemini-1.5-flash"): Promise<T> {
+    async generateJSON<T>(prompt: string, modelName = env.GEMINI_MODEL): Promise<T> {
         const text = await this.generateContent(`${prompt}\n\nIMPORTANT: Return ONLY valid JSON. No markdown backticks.`, modelName);
         try {
             // Remove potential markdown backticks if Gemini ignores the instruction

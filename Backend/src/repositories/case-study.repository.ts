@@ -1,4 +1,4 @@
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and } from "drizzle-orm";
 import { db } from "../db.js";
 import { caseStudiesTable, type CaseStudy } from "@portfolio/shared";
 
@@ -17,7 +17,10 @@ export class CaseStudyRepository {
 
     async findBySlug(slug: string): Promise<CaseStudy | null> {
         const [result] = await db.select().from(caseStudiesTable)
-            .where(eq(caseStudiesTable.slug, slug))
+            .where(and(
+                eq(caseStudiesTable.slug, slug),
+                eq(caseStudiesTable.status, "published")
+            ))
             .limit(1);
         return (result as CaseStudy) ?? null;
     }
