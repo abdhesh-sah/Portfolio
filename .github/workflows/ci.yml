@@ -237,6 +237,7 @@ jobs:
           JWT_SECRET: test_secret_key_at_least_64_characters_long_for_proper_security_in_ci_runs
           JWT_REFRESH_SECRET: test_refresh_secret_key_at_least_64_chars_long_for_security_in_ci_runs_
           ADMIN_PASSWORD: ci_test_admin_password_secure
+          TEST_ADMIN_PASSWORD: ci_test_admin_password_secure
           ADMIN_EMAIL: admin@ci-test.local
           CONTACT_EMAIL: contact@ci-test.local
 

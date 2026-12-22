@@ -46,7 +46,7 @@ testRouter.post(
         // 2. Truncate all tables (Mirror of integration-setup.ts)
         const tables = [
             "analytics", "article_tags", "articles", "audit_log", "case_studies", 
-            "chat_conversations", "client_feedback", "client_projects", "clients", 
+            "chat_conversations",
             "code_reviews", "email_templates", "experiences", "guestbook", 
             "messages", "mindset", "projects", "reading_list", "scope_requests", 
             "seo_settings", "services", "site_settings", "sketchpad_sessions", 

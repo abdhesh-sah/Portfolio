@@ -2,7 +2,8 @@ import { describe, it, expect } from "vitest";
 import request from "supertest";
 import { createTestApp } from "./test-app.js";
 
-const testAdminPassword = process.env.TEST_ADMIN_PASSWORD ?? "1111111111111111";
+const testAdminPassword =
+    process.env.TEST_ADMIN_PASSWORD ?? process.env.ADMIN_PASSWORD ?? "1111111111111111";
 
 describe("Skills & Experiences API Integration Tests", () => {
     const app = createTestApp();
