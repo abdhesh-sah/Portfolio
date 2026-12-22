@@ -43,7 +43,7 @@
         "build": "npm run build:backend && npm run build:frontend"
     },
     "overrides": {
-        "ioredis": "5.10.0",
+        "ioredis": "6.2.0",
         "multer-storage-cloudinary": {
             "cloudinary": "^2.0.0"
         },
