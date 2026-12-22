@@ -6,6 +6,13 @@ import { asyncHandler } from "../lib/async-handler.js";
 import { recordAudit } from "../lib/audit.js";
 import { cachePublic } from "../middleware/cache.js";
 import { aiLimiter } from "../lib/rate-limit.js";
+import { z } from "zod";
+
+export const updateCaseStudySchema = z.object({
+    title: z.string().min(1).max(255).optional(),
+    content: z.string().min(1).optional(),
+    status: z.enum(["draft", "published"]).optional(),
+}).strict();
 
 export function registerCaseStudyRoutes(app: Router) {
     // GET /case-studies — public list
@@ -63,8 +70,17 @@ export function registerCaseStudyRoutes(app: Router) {
         asyncHandler(async (req: Request, res: Response) => {
             const id = parseIntParam(res, req.params.id, "ID");
             if (id === null) return;
-            const study = await caseStudyService.update(id, req.body);
-            recordAudit("UPDATE", "case_study", id, null, req.body);
+            const parsed = updateCaseStudySchema.safeParse(req.body);
+            if (!parsed.success) {
+                res.status(400).json({
+                    success: false,
+                    message: "Invalid case study update",
+                    errors: parsed.error.issues,
+                });
+                return;
+            }
+            const study = await caseStudyService.update(id, parsed.data);
+            recordAudit("UPDATE", "case_study", id, null, parsed.data);
             res.json({ success: true, data: study });
         })
     );

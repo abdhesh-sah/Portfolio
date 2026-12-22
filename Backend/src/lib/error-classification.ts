@@ -20,6 +20,11 @@ export function getHttpErrorStatus(error: unknown): number {
 }
 
 export function isDatabaseError(error: unknown): boolean {
+    const databaseCodes = new Set([
+        "08000", "08001", "08003", "08004", "08006", "08007", "08P01",
+        "57P01", "57P02", "57P03", "53300", "53400", "55000", "XX000",
+        "ECONNREFUSED", "ECONNRESET", "ETIMEDOUT", "EHOSTUNREACH", "ENETUNREACH",
+    ]);
     const seen = new Set<unknown>();
     let current = error;
 
@@ -27,7 +32,7 @@ export function isDatabaseError(error: unknown): boolean {
         seen.add(current);
         const details = current as ErrorDetails;
 
-        if (typeof details.code === "string" && /^[0-9A-Z]{5}$/.test(details.code)) {
+        if (typeof details.code === "string" && databaseCodes.has(details.code)) {
             return true;
         }
 

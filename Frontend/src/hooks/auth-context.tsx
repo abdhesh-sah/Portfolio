@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { apiFetch, setCsrfToken } from "#src/lib/api-helpers";
 import { useQueryClient } from "@tanstack/react-query";
 import { AUTH_QUERY_KEY } from "#src/lib/query-keys";
+import { clearQueryCache } from "#src/lib/query-cache-persister";
 
 interface AuthUser {
     username: string;
@@ -64,6 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setIsAuthenticated(false);
             setUser(null);
             localStorage.removeItem("portfolio_admin_last_exit");
+            clearQueryCache();
             queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
         }
     }, [queryClient]);

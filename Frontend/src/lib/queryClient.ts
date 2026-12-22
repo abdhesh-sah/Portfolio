@@ -76,17 +76,7 @@ export const queryClient = new QueryClient({
         return Math.pow(2, attemptIndex) * 1000 + Math.random() * 1000;
       },
     },
-    mutations: {
-      retry: (failureCount, error: unknown) => {
-        if (error instanceof Error && error.message.includes('401')) {
-          return false;
-        }
-        return failureCount < 2;
-      },
-      retryDelay: (attemptIndex) => {
-        return Math.pow(2, attemptIndex) * 1000 + Math.random() * 1000;
-      },
-    },
+    mutations: { retry: false },
   },
 });
 

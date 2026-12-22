@@ -9,9 +9,18 @@ import { logger } from "../lib/logger.js";
  * dependencies or database queries.
  */
 
-const REQUEST_TIMEOUT_MS = 10_000; // 10 seconds
+const REQUEST_TIMEOUT_MS = 10_000;
+const SLOW_ROUTES = [
+    "/api/v1/chat",
+    "/api/v1/cover-letter",
+    "/api/v1/admin/optimize-images",
+];
 
 export function timeoutGuard(req: Request, res: Response, next: NextFunction): void {
+    const timeoutMs = SLOW_ROUTES.some(path => req.path.startsWith(path))
+        ? 60_000
+        : REQUEST_TIMEOUT_MS;
+
     const timer = setTimeout(() => {
         if (!res.headersSent) {
             logger.error({
@@ -19,7 +28,8 @@ export function timeoutGuard(req: Request, res: Response, next: NextFunction): v
                 path: req.path,
                 method: req.method,
                 requestId: req.id,
-            }, "Request timed out after 10s");
+                timeoutMs,
+            }, `Request timed out after ${timeoutMs / 1000}s`);
 
             // Set flag so downstream handlers can check and abort slow operations
             req.timedout = true;
@@ -32,7 +42,7 @@ export function timeoutGuard(req: Request, res: Response, next: NextFunction): v
                 }
             });
         }
-    }, REQUEST_TIMEOUT_MS);
+    }, timeoutMs);
 
     // Clear timeout when request finishes successfully so memory is freed instantly
     res.on("finish", () => {

@@ -15,7 +15,7 @@ import type { QueryClient } from "@tanstack/react-query";
 /* ---------------------------------- */
 
 const STORAGE_PREFIX = "pf_cache_";      // prefix to namespace our keys
-const CACHE_VERSION = 1;                 // bump to bust stale schemas
+const CACHE_VERSION = 2;                 // bump to bust stale and admin-leaked schemas
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 /** Only persist these public, read-only query keys. */
@@ -46,15 +46,12 @@ function storageKey(queryKey: readonly unknown[]): string {
   return STORAGE_PREFIX + JSON.stringify(queryKey);
 }
 
-function isCacheable(queryKey: readonly unknown[]): boolean {
+export function isCacheable(queryKey: readonly unknown[]): boolean {
   const first = queryKey[0];
   if (typeof first !== "string") return false;
 
-  // Exact match (e.g. ["projects"])
-  if (CACHEABLE_KEYS.has(first)) return true;
-
-  // Path match (e.g. ["/api/v1/projects"])
-  return [...CACHEABLE_KEYS].some(k => first.endsWith(`/${k}`) || first.endsWith(`${k}`));
+  const exactKey = first.replace(/^\/api\/v1\//, "");
+  return CACHEABLE_KEYS.has(exactKey);
 }
 
 const MAX_STORAGE_SIZE = 4.5 * 1024 * 1024; // 4.5MB (standard localStorage is ~5MB)

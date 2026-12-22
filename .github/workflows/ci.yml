@@ -13,7 +13,7 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-# Least-privilege defaults; pr-summary job extends this with pull-requests: write.
+# Least-privilege defaults for CI.
 permissions:
   contents: read
 
@@ -500,42 +500,6 @@ jobs:
           else
             echo "Backend log file not found"
           fi
-
-# ══════════════════════════════════════════════════════════════════════════════
-# JOB 6 — Store CI results for the PR comment job
-# The pr-summary workflow (ci-pr-comment.yml) runs with write permissions on
-# workflow_run and reads these results to post the comment. This pattern is
-# required because pull_request events from forks run with read-only tokens —
-# posting comments directly from this workflow would silently fail for fork PRs.
-# ══════════════════════════════════════════════════════════════════════════════
-  save-results:
-    name: "Save CI Results"
-    runs-on: ubuntu-latest
-    needs: [static-checks, unit-tests, integration-tests, build-check, e2e-tests]
-    if: always() && github.event_name == 'pull_request'
-    timeout-minutes: 5
-
-    steps:
-      - name: Write results to file
-        run: |
-          cat << 'JSON' > results.json
-          {
-            "pr_number": ${{ github.event.pull_request.number }},
-            "static_checks": "${{ needs.static-checks.result }}",
-            "unit_tests": "${{ needs.unit-tests.result }}",
-            "integration_tests": "${{ needs.integration-tests.result }}",
-            "build_check": "${{ needs.build-check.result }}",
-            "e2e_tests": "${{ needs.e2e-tests.result }}"
-          }
-          JSON
-          cat results.json
-
-      - name: Upload results artifact
-        uses: actions/upload-artifact@v7
-        with:
-          name: ci-results
-          path: results.json
-          retention-days: 1
 
   smoke-test:
     name: "Post-Deploy Smoke Test"

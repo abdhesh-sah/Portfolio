@@ -43,7 +43,14 @@ describe("database guard", () => {
         await runGuard(500, true);
         expect(breaker.recordFailure).toHaveBeenCalledOnce();
 
-        await runGuard(400);
+        await runGuard(204);
         expect(breaker.recordSuccess).toHaveBeenCalledOnce();
+    });
+
+    it("does not treat bad input or rate-limit responses as success probes", async () => {
+        await runGuard(400);
+        await runGuard(429);
+        expect(breaker.recordSuccess).not.toHaveBeenCalled();
+        expect(breaker.recordFailure).not.toHaveBeenCalled();
     });
 });

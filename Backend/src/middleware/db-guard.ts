@@ -75,7 +75,7 @@ export function dbGuard(req: Request, res: Response, next: NextFunction): void {
                 requestId: req.id,
             }, `Circuit breaker: recording failure for ${req.method} ${req.path} → ${res.statusCode}`);
             recordFailure();
-        } else if (res.statusCode < 500) {
+        } else if (res.statusCode >= 200 && res.statusCode < 400) {
             recordSuccess();
         }
     });

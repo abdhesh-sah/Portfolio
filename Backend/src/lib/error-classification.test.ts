@@ -16,4 +16,11 @@ describe("error classification", () => {
         expect(isDatabaseError(new Error("query failed", { cause: { code: "57P01" } }))).toBe(true);
         expect(isDatabaseError(new Error("application failure"))).toBe(false);
     });
+
+    it("recognizes database connection failures without treating application codes as outages", () => {
+        expect(isDatabaseError(new Error("connection refused", { cause: { code: "ECONNREFUSED" } }))).toBe(true);
+        expect(isDatabaseError({ code: "ETIMEDOUT" })).toBe(true);
+        expect(isDatabaseError({ code: "23505" })).toBe(false);
+        expect(isDatabaseError({ statusCode: 429 })).toBe(false);
+    });
 });
