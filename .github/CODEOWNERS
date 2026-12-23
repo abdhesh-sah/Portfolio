@@ -5,8 +5,8 @@
 # The last matching rule wins, so put more specific rules below general ones.
 
 # ── Catch-all ────────────────────────────────────────────────────────────────
-*                           @abdhesh369
-/Backend/                   @abdhesh369
-/Frontend/                  @abdhesh369
-/Backend/drizzle/migrations/ @abdhesh369
-/.github/                   @abdhesh369
+*                           @abdhesh-sah
+/Backend/                   @abdhesh-sah
+/Frontend/                  @abdhesh-sah
+/Backend/drizzle/migrations/ @abdhesh-sah
+/.github/                   @abdhesh-sah
