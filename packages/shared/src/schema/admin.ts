@@ -72,6 +72,19 @@ export const insertSeoSettingsApiSchema = z.object({
   twitterCard: z.string().default("summary_large_image"),
 });
 
+export const updateSeoSettingsSchema = z.object({
+  pageSlug: z.string().min(1).max(100),
+  metaTitle: z.string().min(1).max(60),
+  metaDescription: z.string().min(1).max(160),
+  ogTitle: z.string().max(255).nullable(),
+  ogDescription: z.string().nullable(),
+  ogImage: z.string().url().max(500).nullable(),
+  keywords: z.string().nullable(),
+  canonicalUrl: z.string().url().max(500).nullable(),
+  noindex: z.boolean(),
+  twitterCard: z.string(),
+}).partial();
+
 export const subscriberSchema = z.object({
   id: z.number(),
   email: z.string().email().max(255),

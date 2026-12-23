@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { seoSettingsService } from "../services/seo-settings.service.js";
-import { insertSeoSettingsApiSchema } from "@portfolio/shared";
+import { insertSeoSettingsApiSchema, updateSeoSettingsSchema } from "@portfolio/shared";
 import { isAuthenticated } from "../auth.js";
 import { parseIntParam } from "../lib/params.js";
 import { asyncHandler } from "../lib/async-handler.js";
@@ -67,7 +67,7 @@ router.patch(
     asyncHandler(async (req, res) => {
         const id = parseIntParam(res, req.params.id, "Invalid ID");
             if (id === null) return;
-        const data = insertSeoSettingsApiSchema.partial().parse(req.body);
+        const data = updateSeoSettingsSchema.parse(req.body);
         const updated = await seoSettingsService.update(id, data);
 
         // Audit log (A3)

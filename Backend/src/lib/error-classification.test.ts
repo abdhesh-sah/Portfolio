@@ -20,6 +20,8 @@ describe("error classification", () => {
     it("recognizes database connection failures without treating application codes as outages", () => {
         expect(isDatabaseError(new Error("connection refused", { cause: { code: "ECONNREFUSED" } }))).toBe(true);
         expect(isDatabaseError({ code: "ETIMEDOUT" })).toBe(true);
+        expect(isDatabaseError(new Error("Connection terminated unexpectedly"))).toBe(true);
+        expect(isDatabaseError(new Error("timeout exceeded when trying to connect"))).toBe(true);
         expect(isDatabaseError({ code: "23505" })).toBe(false);
         expect(isDatabaseError({ statusCode: 429 })).toBe(false);
     });

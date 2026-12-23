@@ -114,13 +114,47 @@ export type InsertService = z.infer<typeof insertServiceApiSchema>;
 
 export type InsertMindset = z.infer<typeof insertMindsetApiSchema>;
 
-export const updateSkillSchema = insertSkillApiSchema.partial();
+export const updateSkillSchema = z.object({
+  name: z.string().min(1).max(100),
+  category: z.string().min(1).max(100),
+  status: z.enum(["Core", "Advanced", "Learning"]),
+  icon: z.string().max(100),
+  description: z.string().max(1000),
+  proof: z.string().max(1000),
+  mastery: z.number().min(0).max(100),
+  x: z.number(),
+  y: z.number(),
+  endorsements: z.number(),
+}).strict().partial();
 
-export const updateExperienceSchema = insertExperienceApiSchema.partial();
+export const updateExperienceSchema = z.object({
+  role: z.string().min(1).max(200),
+  organization: z.string().min(1).max(200),
+  period: z.string().max(100).nullable(),
+  startDate: z.string().or(z.date()),
+  endDate: z.string().or(z.date()).nullable(),
+  description: z.string().min(1).max(5000),
+  type: z.string().max(100),
+}).partial();
 
-export const updateMindsetSchema = insertMindsetApiSchema.partial();
+export const updateServiceSchema = z.object({
+  title: z.string().min(1).max(255),
+  summary: z.string().min(1).max(5000),
+  category: z.string().min(1).max(100),
+  tags: z.array(z.string()),
+  displayOrder: z.number(),
+  isFeatured: z.boolean(),
+  priceMin: z.number().int().positive().nullable(),
+  priceMax: z.number().int().positive().nullable(),
+  ctaUrl: z.string().max(500).nullable(),
+}).partial();
 
-export const updateServiceSchema = insertServiceApiSchema.partial();
+export const updateMindsetSchema = z.object({
+  title: z.string().min(1).max(255),
+  description: z.string().max(5000),
+  icon: z.string().max(100),
+  tags: z.array(z.string()),
+}).partial();
 
 export function isSkill(obj: unknown): obj is Skill {
   return skillSchema.safeParse(obj).success;

@@ -28,6 +28,7 @@ COPY packages/shared/package.json packages/shared/
 RUN npm ci --omit=dev -w Backend -w @portfolio/shared
 
 COPY --from=builder /app/packages/shared/dist packages/shared/dist
+COPY packages/shared/src/data/ packages/shared/src/data/
 COPY --from=builder /app/Backend/dist Backend/dist
 COPY Backend/drizzle/ Backend/drizzle/
 COPY Backend/scripts/ Backend/scripts/

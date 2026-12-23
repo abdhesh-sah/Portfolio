@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { mindsetService } from "../services/mindset.service.js";
-import { insertMindsetApiSchema } from "@portfolio/shared";
+import { insertMindsetApiSchema, updateMindsetSchema } from "@portfolio/shared";
 import { isAuthenticated } from "../auth.js";
 import { parseIntParam } from "../lib/params.js";
 import { asyncHandler } from "../lib/async-handler.js";
@@ -60,7 +60,7 @@ export function registerMindsetRoutes(app: Router) {
     app.patch(
         "/mindset/:id",
         isAuthenticated,
-        validateBody(insertMindsetApiSchema.partial()),
+        validateBody(updateMindsetSchema),
         asyncHandler(async (req, res) => {
             const id = parseIntParam(res, req.params.id, "Invalid mindset ID");
             if (id === null) return;

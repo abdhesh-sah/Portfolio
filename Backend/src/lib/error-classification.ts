@@ -36,6 +36,11 @@ export function isDatabaseError(error: unknown): boolean {
             return true;
         }
 
+        const { message } = current as { message?: string };
+        if (message && /connection terminated|timeout exceeded when trying to connect/i.test(message)) {
+            return true;
+        }
+
         current = details.cause;
     }
 

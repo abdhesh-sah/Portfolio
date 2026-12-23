@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { portfolioServiceService } from "../services/portfolio-service.service.js";
-import { insertServiceApiSchema } from "@portfolio/shared";
+import { insertServiceApiSchema, updateServiceSchema } from "@portfolio/shared";
 import { isAuthenticated } from "../auth.js";
 import { parseIntParam } from "../lib/params.js";
 import { asyncHandler } from "../lib/async-handler.js";
@@ -55,7 +55,7 @@ export function registerServiceRoutes(app: Router) {
   app.patch(
     "/services/:id",
     isAuthenticated,
-    validateBody(insertServiceApiSchema.partial()),
+    validateBody(updateServiceSchema),
     asyncHandler(async (req, res) => {
       const id = parseIntParam(res, req.params.id, "service ID");
             if (id === null) return;

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { insertExperienceApiSchema } from "@portfolio/shared";
+import { insertExperienceApiSchema, updateExperienceSchema } from "@portfolio/shared";
 import { isAuthenticated } from "../auth.js";
 import { asyncHandler } from "../lib/async-handler.js";
 import { parseIntParam } from "../lib/params.js";
@@ -59,7 +59,7 @@ export function registerExperienceRoutes(app: Router) {
         asyncHandler(async (req, res) => {
             const id = parseIntParam(res, req.params.id, "experience ID");
             if (id === null) return;
-            const data = insertExperienceApiSchema.partial().parse(req.body);
+            const data = updateExperienceSchema.parse(req.body);
             const experience = await experienceService.update(id, data);
             recordAudit("UPDATE", "experience", id, null, data as Record<string, unknown>);
             syncSeedData("experiences", experience);

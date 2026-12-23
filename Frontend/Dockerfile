@@ -13,8 +13,6 @@ RUN npm ci
 
 COPY packages/shared/ packages/shared/
 COPY Frontend/ Frontend/
-# The frontend imports seed data from the backend for its offline fallback
-COPY Backend/src/data/seed-data.json Backend/src/data/seed-data.json
 
 # Vite bakes these in at build time
 ARG VITE_API_URL

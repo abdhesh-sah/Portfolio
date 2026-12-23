@@ -2,7 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { skillService } from "../services/skill.service.js";
 import { skillConnectionService } from "../services/skill-connection.service.js";
-import { insertSkillApiSchema } from "@portfolio/shared";
+import { insertSkillApiSchema, updateSkillSchema } from "@portfolio/shared";
 import { isAuthenticated } from "../auth.js";
 import { asyncHandler } from "../lib/async-handler.js";
 import { parseIntParam } from "../lib/params.js";
@@ -70,7 +70,7 @@ export function registerSkillRoutes(app: Router) {
     app.put(
         "/skills/:id",
         isAuthenticated,
-        validateBody(insertSkillApiSchema.partial()),
+        validateBody(updateSkillSchema),
         asyncHandler(async (req, res) => {
             const id = parseIntParam(res, req.params.id, "skill ID");
             if (id === null) return;
