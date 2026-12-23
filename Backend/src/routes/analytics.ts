@@ -2,6 +2,7 @@ import { Router, type RequestHandler } from "express";
 import { rateLimit } from "express-rate-limit";
 import { z } from "zod";
 import { analyticsService } from "../services/analytics.service.js";
+import { projectService } from "../services/project.service.js";
 import { insertAnalyticsSchema } from "@portfolio/shared";
 import { isAuthenticated } from "../auth.js";
 import { asyncHandler } from "../lib/async-handler.js";
@@ -71,6 +72,18 @@ export function registerAnalyticsRoutes(app: Router) {
         asyncHandler(async (req, res) => {
             if (isBotRequest(req)) {
                 return res.status(202).json({ success: true, message: "Request accepted (bot filtered)" });
+            }
+            if (req.body.type === "project_view") {
+                const targetId = req.body.targetId;
+                if (typeof targetId !== "number" || !Number.isInteger(targetId) || targetId < 1 || targetId > 2147483647) {
+                    res.status(400).json({ success: false, message: "Invalid project targetId" });
+                    return;
+                }
+                const project = await projectService.getById(targetId);
+                if (!project || project.isHidden) {
+                    res.status(400).json({ success: false, message: "Invalid project targetId" });
+                    return;
+                }
             }
             const event = await analyticsService.logEvent(req.body);
             res.status(201).json({

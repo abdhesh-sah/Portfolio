@@ -48,7 +48,19 @@ export type GuestbookEntry = z.infer<typeof guestbookSchema>;
 
 export type InsertGuestbookEntry = z.infer<typeof insertGuestbookApiSchema>;
 
-export const updateTestimonialSchema = insertTestimonialApiSchema.partial();
+export const updateTestimonialSchema = z.object({
+  name: z.string().min(1).max(255),
+  role: z.string().min(1).max(255),
+  company: z.string().max(255),
+  quote: z.string().min(1).max(5000),
+  relationship: z.enum(["Colleague", "Client", "Manager"]),
+  avatarUrl: z.string().max(500).nullable().transform(v => v === "" ? null : v),
+  linkedinUrl: z.string().url().max(500).nullable().or(z.literal("").transform(() => null)),
+  displayOrder: z.number(),
+}).partial().refine(
+  (data) => Object.keys(data).length > 0,
+  { message: "At least one field must be provided" }
+);
 
 export function isTestimonial(obj: unknown): obj is Testimonial {
   return testimonialSchema.safeParse(obj).success;

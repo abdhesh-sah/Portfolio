@@ -1,4 +1,4 @@
-import { useMemo, useCallback } from "react";
+import { useMemo, useCallback, useEffect } from "react";
 import {
   ArrowLeft,
   Layers,
@@ -22,7 +22,7 @@ import { ApiResponseViewer } from "#src/components/widgets/ApiResponseViewer";
 import { InteractivePlayground } from "#src/components/widgets/InteractivePlayground";
 import { FloatingParticles, SectionCard, TechBadge, ProjectHero, OtherProjectsSection } from "#src/components/ProjectDetail/ProjectSections";
 import { useDwellTime } from "#src/hooks/use-dwell-time";
-import { trackProjectEngagement } from "#src/lib/analytics";
+import { trackEvent, trackProjectEngagement } from "#src/lib/analytics";
 
 const DWELL_THRESHOLDS = [
   { seconds: 30,  label: "warm_read" },
@@ -38,6 +38,12 @@ export default function ProjectDetail() {
   const { data: project, isLoading } = useProjectById(
     isNaN(projectId) ? null : projectId
   );
+
+  useEffect(() => {
+    if (project?.id) {
+      trackEvent({ type: "project_view", targetId: project.id });
+    }
+  }, [project?.id]);
 
   // Hardened deterministic layout slice optimization
   const otherProjects = useMemo(() => {

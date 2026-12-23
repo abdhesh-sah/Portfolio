@@ -86,12 +86,30 @@ export class ProjectRepository {
             summary: data.summary ?? null,
         };
 
-        const [inserted] = await db
-            .insert(projectsTable)
-            .values(articleData)
-            .returning();
-        if (!inserted) throw new Error("Failed to create project");
-        return this.transformProject(inserted);
+        try {
+            const [inserted] = await db
+                .insert(projectsTable)
+                .values(articleData)
+                .returning();
+            if (!inserted) throw new Error("Failed to create project");
+            return this.transformProject(inserted);
+        } catch (err: unknown) {
+            if (this.isUniqueViolation(err)) {
+                const conflict = new Error("A project with this slug already exists") as Error & { status?: number };
+                conflict.status = 409;
+                throw conflict;
+            }
+            throw err;
+        }
+    }
+
+    private isUniqueViolation(err: unknown): boolean {
+        let current: unknown = err;
+        while (current && typeof current === "object") {
+            if ((current as { code?: string }).code === "23505") return true;
+            current = (current as { cause?: unknown }).cause;
+        }
+        return false;
     }
 
     async update(id: number, data: Partial<InsertProject>): Promise<Project> {
@@ -110,13 +128,26 @@ export class ProjectRepository {
             ...(data.summary !== undefined && { summary: data.summary }),
         };
 
-        const [updated] = await db
-            .update(projectsTable)
-            .set(articleData)
-            .where(eq(projectsTable.id, id))
-            .returning();
-        if (!updated) throw new Error(`Project with id ${id} not found`);
-        return this.transformProject(updated);
+        try {
+            const [updated] = await db
+                .update(projectsTable)
+                .set(articleData)
+                .where(eq(projectsTable.id, id))
+                .returning();
+            if (!updated) {
+                const notFound = new Error(`Project with id ${id} not found`) as Error & { status?: number };
+                notFound.status = 404;
+                throw notFound;
+            }
+            return this.transformProject(updated);
+        } catch (err: unknown) {
+            if (this.isUniqueViolation(err)) {
+                const conflict = new Error("A project with this slug already exists") as Error & { status?: number };
+                conflict.status = 409;
+                throw conflict;
+            }
+            throw err;
+        }
     }
 
     async delete(id: number): Promise<void> {

@@ -138,7 +138,11 @@ export class ArticleRepository {
 
         return await db.transaction(async (tx) => {
             const [updated] = await tx.update(articlesTable).set(articleData).where(eq(articlesTable.id, id)).returning();
-            if (!updated) throw new Error(`Article with id ${id} not found`);
+            if (!updated) {
+                const notFound = new Error(`Article with id ${id} not found`) as Error & { status?: number };
+                notFound.status = 404;
+                throw notFound;
+            }
 
             if (tags !== undefined) {
                 await tx.delete(articleTagsTable).where(eq(articleTagsTable.articleId, id));

@@ -1,4 +1,4 @@
-import { pgTable, text, integer, varchar, timestamp, jsonb, real, boolean, serial, index, customType, check, unique } from "drizzle-orm/pg-core";
+import { pgTable, text, integer, varchar, timestamp, jsonb, real, boolean, serial, index, uniqueIndex, customType, check, unique } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 import { DEFAULT_SECTION_ORDER } from "./constants.js";
 export { DEFAULT_SECTION_ORDER } from "./constants.js";
@@ -43,7 +43,7 @@ export const projectsTable = pgTable("projects", {
   return {
     categoryIdx: index("projects_category_idx").on(table.category),
     orderIdx: index("projects_order_idx").on(table.displayOrder),
-    slugIdx: index("projects_slug_idx").on(table.slug),
+    slugIdx: uniqueIndex("projects_slug_idx").on(table.slug),
   };
 });
 

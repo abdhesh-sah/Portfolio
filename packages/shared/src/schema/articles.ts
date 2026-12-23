@@ -46,7 +46,23 @@ export const insertArticleApiSchema = z.object({
   featuredImageAlt: z.string().max(500).nullable().optional(),
 });
 
-export const updateArticleApiSchema = insertArticleApiSchema.partial();
+export const updateArticleApiSchema = z.object({
+  title: z.string().min(1).max(255),
+  slug: z.string().max(255),
+  content: z.string().min(1),
+  excerpt: z.string().nullable(),
+  featuredImage: z.string().url().max(500).nullable(),
+  status: z.enum(["draft", "published", "archived"]),
+  publishedAt: z.string().nullable(),
+  readTimeMinutes: z.number(),
+  metaTitle: z.string().max(255).nullable(),
+  metaDescription: z.string().nullable(),
+  tags: z.array(z.string()),
+  featuredImageAlt: z.string().max(500).nullable(),
+}).partial().refine(
+  (data) => Object.keys(data).length > 0,
+  { message: "At least one field must be provided" }
+);
 
 export type Article = z.infer<typeof articleSchema>;
 
@@ -74,4 +90,4 @@ export type ReadingList = z.infer<typeof readingListSchema>;
 
 export type InsertReadingList = z.infer<typeof insertReadingListApiSchema>;
 
-export const updateArticleSchema = insertArticleApiSchema.partial();
+export const updateArticleSchema = updateArticleApiSchema;

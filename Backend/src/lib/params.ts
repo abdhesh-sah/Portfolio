@@ -6,8 +6,12 @@ import { Response } from "express";
  */
 export function parseIntParam(res: Response, param: string | string[] | undefined, name: string = "ID"): number | null {
     const raw = Array.isArray(param) ? param[0] : param;
-    const id = parseInt(raw || "", 10);
-    if (isNaN(id)) {
+    if (!raw || !/^\d+$/.test(raw)) {
+        res.status(400).json({ success: false, message: `Invalid ${name}` });
+        return null;
+    }
+    const id = Number(raw);
+    if (!Number.isSafeInteger(id) || id < 1 || id > 2147483647) {
         res.status(400).json({ success: false, message: `Invalid ${name}` });
         return null;
     }

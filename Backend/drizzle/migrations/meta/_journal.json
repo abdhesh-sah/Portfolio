@@ -260,6 +260,13 @@
       "when": 1783504600755,
       "tag": "0036_pretty_thanos",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797995000000,
+      "tag": "0037_unique_project_slug",
+      "breakpoints": true
     }
   ]
 }

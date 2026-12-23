@@ -84,7 +84,10 @@ export const updateProjectSchema = z.object({
   imageAlt: z.string().max(500).nullable(),
   healthCheckUrl: z.string().max(500).nullable().refine(v => isValidUrl(v), { message: "Invalid url" }),
   summary: z.string().max(500).nullable(),
-}).partial();
+}).partial().refine(
+  (data) => Object.keys(data).length > 0,
+  { message: "At least one field must be provided" }
+);
 
 // ================= TYPE GUARDS =================
 

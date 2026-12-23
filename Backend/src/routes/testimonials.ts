@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { insertTestimonialApiSchema } from "@portfolio/shared";
+import { insertTestimonialApiSchema, updateTestimonialSchema } from "@portfolio/shared";
 import { isAuthenticated } from "../auth.js";
 import { asyncHandler } from "../lib/async-handler.js";
 import { parseIntParam } from "../lib/params.js";
@@ -59,7 +59,7 @@ export function registerTestimonialRoutes(app: Router) {
         asyncHandler(async (req, res) => {
             const id = parseIntParam(res, req.params.id, "testimonial ID");
             if (id === null) return;
-            const data = insertTestimonialApiSchema.partial().parse(req.body);
+            const data = updateTestimonialSchema.parse(req.body);
             const testimonial = await testimonialService.update(id, data);
             recordAudit("UPDATE", "testimonial", id, null, data as Record<string, unknown>);
             res.json({

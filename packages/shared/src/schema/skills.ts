@@ -114,6 +114,9 @@ export type InsertService = z.infer<typeof insertServiceApiSchema>;
 
 export type InsertMindset = z.infer<typeof insertMindsetApiSchema>;
 
+const nonEmptyUpdate = <T extends Record<string, unknown>>(data: T) => Object.keys(data).length > 0;
+const nonEmptyUpdateMessage = { message: "At least one field must be provided" };
+
 export const updateSkillSchema = z.object({
   name: z.string().min(1).max(100),
   category: z.string().min(1).max(100),
@@ -125,7 +128,7 @@ export const updateSkillSchema = z.object({
   x: z.number(),
   y: z.number(),
   endorsements: z.number(),
-}).strict().partial();
+}).strict().partial().refine(nonEmptyUpdate, nonEmptyUpdateMessage);
 
 export const updateExperienceSchema = z.object({
   role: z.string().min(1).max(200),
@@ -135,7 +138,7 @@ export const updateExperienceSchema = z.object({
   endDate: z.string().or(z.date()).nullable(),
   description: z.string().min(1).max(5000),
   type: z.string().max(100),
-}).partial();
+}).partial().refine(nonEmptyUpdate, nonEmptyUpdateMessage);
 
 export const updateServiceSchema = z.object({
   title: z.string().min(1).max(255),
@@ -147,14 +150,14 @@ export const updateServiceSchema = z.object({
   priceMin: z.number().int().positive().nullable(),
   priceMax: z.number().int().positive().nullable(),
   ctaUrl: z.string().max(500).nullable(),
-}).partial();
+}).partial().refine(nonEmptyUpdate, nonEmptyUpdateMessage);
 
 export const updateMindsetSchema = z.object({
   title: z.string().min(1).max(255),
   description: z.string().max(5000),
   icon: z.string().max(100),
   tags: z.array(z.string()),
-}).partial();
+}).partial().refine(nonEmptyUpdate, nonEmptyUpdateMessage);
 
 export function isSkill(obj: unknown): obj is Skill {
   return skillSchema.safeParse(obj).success;

@@ -55,7 +55,11 @@ export class TestimonialRepository {
             .set(testimonialData)
             .where(eq(testimonialsTable.id, id))
             .returning();
-        if (!updated) throw new Error(`Testimonial with id ${id} not found`);
+        if (!updated) {
+            const notFound = new Error(`Testimonial with id ${id} not found`) as Error & { status?: number };
+            notFound.status = 404;
+            throw notFound;
+        }
         return this.transformTestimonial(updated);
     }
 
