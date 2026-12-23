@@ -1,10 +1,10 @@
 import { api, type Project } from "#shared";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery } from "@tanstack/react-query";
 import { fetchAndParse } from "./_fetch-helper";
 import { QUERY_KEYS } from "#src/lib/query-keys";
 import { usePersona } from "../use-persona";
 
-import seedData from "../../../../Backend/src/data/seed-data.json";
+import seedData from "#shared/data/seed-data.json";
 
 export function useProjects(sortBy: string = "default") {
   const { isDevMode } = usePersona();
@@ -26,6 +26,33 @@ export function useProjects(sortBy: string = "default") {
     ...query,
     data: query.data || (seedData.projects as unknown as Project[]),
   };
+}
+
+export function useInfiniteProjects(sortBy: string = "default", pageSize: number = 50) {
+  const { isDevMode } = usePersona();
+
+  return useInfiniteQuery({
+    queryKey: [...QUERY_KEYS.projects.list(sortBy), "infinite", pageSize, isDevMode],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam = 0 }) => {
+      const params = new URLSearchParams();
+      if (sortBy !== "default") params.set("sort", sortBy);
+      params.set("limit", String(pageSize));
+      params.set("offset", String(pageParam));
+      if (isDevMode) params.set("secret", "revealed");
+
+      return (await fetchAndParse(
+        `${api.projects.list.path}?${params.toString()}`,
+        api.projects.list.responses[200],
+        "Failed to fetch projects"
+      )) as Project[];
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.length < pageSize) return undefined;
+      return allPages.reduce((sum, page) => sum + page.length, 0);
+    },
+    staleTime: 1000 * 60 * 5,
+  });
 }
 
 export function useProjectById(id: number | null) {

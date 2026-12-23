@@ -33,28 +33,7 @@ export function useSubmitGuestbook() {
             const result = api.guestbook.create.responses[201].parse(res);
             return result.data;
         },
-        onMutate: async (newEntry) => {
-            await queryClient.cancelQueries({ queryKey: QUERY_KEYS.guestbook.all });
-            const previousEntries = queryClient.getQueryData<GuestbookEntry[]>(QUERY_KEYS.guestbook.all);
-
-            if (previousEntries) {
-                const optimisticEntry: GuestbookEntry = {
-                    id: Math.random(), // Temporary ID
-                    name: newEntry.name,
-                    content: newEntry.content,
-                    isApproved: true, // Show it immediately for the user
-                    createdAt: new Date(),
-                    reactions: {},
-                };
-                queryClient.setQueryData<GuestbookEntry[]>(QUERY_KEYS.guestbook.all, [optimisticEntry, ...previousEntries]);
-            }
-
-            return { previousEntries };
-        },
-        onError: (err: unknown, _newEntry, context) => {
-            if (context?.previousEntries) {
-                queryClient.setQueryData(QUERY_KEYS.guestbook.all, context.previousEntries);
-            }
+        onError: (err: unknown) => {
             const error = err as Error;
             toast({
                 title: "Failed to submit entry",

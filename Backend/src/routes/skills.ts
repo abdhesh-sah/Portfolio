@@ -10,6 +10,7 @@ import { cachePublic } from "../middleware/cache.js";
 import { recordAudit } from "../lib/audit.js";
 import { validateBody } from "../middleware/validate.js";
 import { syncSeedData } from "../lib/sync-seed.js";
+import { guestbookLimiter } from "../lib/rate-limit.js";
 
 export function registerSkillRoutes(app: Router) {
     // GET /api/skills/connections - List all skill connections
@@ -94,6 +95,26 @@ export function registerSkillRoutes(app: Router) {
             await skillService.delete(id);
             recordAudit("DELETE", "skill", id, null, null);
             res.status(204).send();
+        })
+    );
+
+    // POST /skills/:id/endorse - Publicly endorse a skill
+    app.post(
+        "/skills/:id/endorse",
+        guestbookLimiter,
+        asyncHandler(async (req, res) => {
+            const id = parseIntParam(res, req.params.id, "skill ID");
+            if (id === null) return;
+            try {
+                const skill = await skillService.endorse(id);
+                res.json({ success: true, data: skill });
+            } catch (err) {
+                if (err instanceof Error && err.message.includes("not found")) {
+                    res.status(404).json({ success: false, message: "Skill not found" });
+                    return;
+                }
+                throw err;
+            }
         })
     );
 

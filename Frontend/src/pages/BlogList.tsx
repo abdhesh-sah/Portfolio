@@ -3,7 +3,8 @@ import type { Article } from "#shared/schema";
 import Navbar from "#src/components/layout/Navbar";
 import Footer from "#src/components/layout/Footer";
 import { SEO } from "#src/components/layout/SEO";
-import { useArticles, useArticleSearch } from "#src/hooks/use-portfolio";
+import { useArticleSearch } from "#src/hooks/use-portfolio";
+import { useInfiniteArticles } from "#src/hooks/portfolio/use-articles";
 import { useSiteSettings } from "#src/hooks/use-site-settings";
 import { m } from "framer-motion";
 import { fadeUp, fadeLeft } from "#src/lib/animation";
@@ -96,7 +97,14 @@ function BlogSkeleton() {
 
 export default function BlogList() {
     const { data: settings } = useSiteSettings();
-    const { data: articles, isLoading } = useArticles("published");
+    const {
+        data: articlesData,
+        isLoading,
+        hasNextPage,
+        fetchNextPage,
+        isFetchingNextPage,
+    } = useInfiniteArticles("published", 50);
+    const articles = articlesData?.pages.flat();
     const [searchQuery, setSearchQuery] = useState("");
     const [debouncedQuery, setDebouncedQuery] = useState("");
     const [selectedTag, setSelectedTag] = useState<string | null>(null);
@@ -223,13 +231,19 @@ export default function BlogList() {
                                 <BlogCard key={article.id} article={article} />
                             ))}
                         </div>
-                        {visibleCount < filteredArticles.length && (
+                        {(visibleCount < filteredArticles.length || (!useServerSearch && hasNextPage)) && (
                             <div className="mt-12 text-center">
                                 <button
-                                    onClick={() => setVisibleCount(prev => prev + 9)}
-                                    className="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-sm font-medium transition-colors"
+                                    onClick={() => {
+                                        if (visibleCount + 9 > filteredArticles.length && !useServerSearch && hasNextPage) {
+                                            fetchNextPage();
+                                        }
+                                        setVisibleCount(prev => prev + 9);
+                                    }}
+                                    disabled={isFetchingNextPage}
+                                    className="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-sm font-medium transition-colors disabled:opacity-50"
                                 >
-                                    Load More Articles
+                                    {isFetchingNextPage ? "Loading more..." : "Load More Articles"}
                                 </button>
                             </div>
                         )}

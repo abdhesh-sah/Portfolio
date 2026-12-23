@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { fetchAndParse } from "./_fetch-helper";
 import { QUERY_KEYS } from "#src/lib/query-keys";
 
-import seedData from "../../../../Backend/src/data/seed-data.json";
+import seedData from "#shared/data/seed-data.json";
 
 export function useExperiences() {
   const query = useQuery({

@@ -1,13 +1,11 @@
 import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import { createRequire } from 'module';
 import { logger } from './logger.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
+const require = createRequire(import.meta.url);
 
-// Seed data is kept under src/data and copied alongside compiled sources.
-const SEED_DATA_PATH = path.resolve(__dirname, '../data/seed-data.json');
+// Seed data lives in packages/shared so both Backend and Frontend share a single source.
+const SEED_DATA_PATH = require.resolve("@portfolio/shared/seed-data.json");
 
 export type SeedDataType = 
   | 'siteSettings' 

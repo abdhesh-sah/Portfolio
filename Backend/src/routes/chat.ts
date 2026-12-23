@@ -3,7 +3,6 @@ import { asyncHandler } from "../lib/async-handler.js";
 import { OpenRouter } from "@openrouter/sdk";
 import { z } from "zod";
 import rateLimit from "express-rate-limit";
-import DOMPurify from 'isomorphic-dompurify';
 import { eq, and } from "drizzle-orm";
 import { articlesTable, projectsTable, skillsTable, experiencesTable, siteSettingsTable } from "@portfolio/shared";
 import { db } from "../db.js";
@@ -23,7 +22,7 @@ export const chatSchema = z.object({
     messages: z.array(z.object({
         role: z.enum(["user", "model"]),
         parts: z.array(z.object({
-            text: z.string().max(4000, "Message is too long").transform(str => DOMPurify.sanitize(str))
+            text: z.string().max(4000, "Message is too long")
         })).max(4)
     })).max(50)
 });

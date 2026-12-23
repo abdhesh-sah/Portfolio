@@ -1,6 +1,6 @@
 import { createContext, useContext, useState, useEffect, useCallback, type ReactNode } from "react";
 import { useLocation } from "wouter";
-import { apiFetch, setCsrfToken } from "#src/lib/api-helpers";
+import { apiFetch, attemptRefresh, setCsrfToken } from "#src/lib/api-helpers";
 import { useQueryClient } from "@tanstack/react-query";
 import { AUTH_QUERY_KEY } from "#src/lib/query-keys";
 import { clearQueryCache } from "#src/lib/query-cache-persister";
@@ -37,6 +37,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
                 setUser(data.user || { username: 'Admin' });
                 setIsAuthenticated(true);
             } else {
+                const refreshed = await attemptRefresh();
+                if (refreshed) {
+                    const refreshedStatus = await apiFetch("/api/v1/auth/status");
+                    if (refreshedStatus.csrfToken) {
+                        setCsrfToken(refreshedStatus.csrfToken);
+                    }
+                    if (refreshedStatus.authenticated) {
+                        setUser(refreshedStatus.user || { username: 'Admin' });
+                        setIsAuthenticated(true);
+                        return;
+                    }
+                }
                 setUser(null);
                 setIsAuthenticated(false);
             }

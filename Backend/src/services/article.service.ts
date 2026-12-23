@@ -38,11 +38,11 @@ export class ArticleService {
      * @param status - Optional filter for article status (e.g. 'published', 'draft')
      * @returns Array of article objects
      */
-    async getAll(status?: Article["status"]): Promise<Article[]> {
-        const cacheKey = CacheService.key(FEATURE, LIST_NAMESPACE, status);
+    async getAll(status?: Article["status"], limit = 50, offset = 0): Promise<Article[]> {
+        const cacheKey = CacheService.key(FEATURE, LIST_NAMESPACE, `${status ?? "all"}:${limit}:${offset}`);
 
         const articles = await CacheService.getOrSet(cacheKey, CACHE_TTL, async () => {
-            return await articleRepository.findAll(status);
+            return await articleRepository.findAll(status, limit, offset);
         });
 
         try {

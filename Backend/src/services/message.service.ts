@@ -1,12 +1,8 @@
 import { messageRepository } from "../repositories/message.repository.js";
-import DOMPurify from "isomorphic-dompurify";
 import type { Message, InsertMessage } from "@portfolio/shared";
 import { logger } from "../lib/logger.js";
 
 export class MessageService {
-    private sanitize(text: string): string {
-        return DOMPurify.sanitize(text);
-    }
 
     /**
      * Retrieves all messages.
@@ -43,18 +39,18 @@ export class MessageService {
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { _bnt_id: __bnt_id, ...insertData } = data;
 
-        const sanitizedData: InsertMessage = {
-            name: this.sanitize(insertData.name),
-            email: this.sanitize(insertData.email),
-            message: this.sanitize(insertData.message),
-            subject: insertData.subject ? this.sanitize(insertData.subject) : "",
-            projectType: insertData.projectType ? this.sanitize(insertData.projectType) : undefined,
-            budget: insertData.budget ? this.sanitize(insertData.budget) : undefined,
-            timeline: insertData.timeline ? this.sanitize(insertData.timeline) : undefined,
-            attachmentUrl: insertData.attachmentUrl ? this.sanitize(insertData.attachmentUrl) : undefined,
-            attachmentName: insertData.attachmentName ? this.sanitize(insertData.attachmentName) : undefined,
+        const plainData: InsertMessage = {
+            name: insertData.name,
+            email: insertData.email,
+            message: insertData.message,
+            subject: insertData.subject ?? "",
+            projectType: insertData.projectType,
+            budget: insertData.budget,
+            timeline: insertData.timeline,
+            attachmentUrl: insertData.attachmentUrl,
+            attachmentName: insertData.attachmentName,
         };
-        return await messageRepository.create(sanitizedData);
+        return await messageRepository.create(plainData);
     }
 
     /**

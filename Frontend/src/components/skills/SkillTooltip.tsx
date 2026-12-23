@@ -123,8 +123,9 @@ export const SkillTooltip = ({
                     <button
                         onClick={() => {
                             if (!isEndorsed) {
-                                endorseMutation.mutate(Number(node.id));
-                                setIsEndorsed(true);
+                                endorseMutation.mutate(Number(node.id), {
+                                    onSuccess: () => setIsEndorsed(true),
+                                });
                             }
                         }}
                         disabled={isEndorsed || endorseMutation.isPending}

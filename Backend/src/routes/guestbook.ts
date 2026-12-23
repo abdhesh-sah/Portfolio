@@ -53,6 +53,8 @@ guestbookRoutes.patch("/:id/approve", isAuthenticated, isAdmin, asyncHandler(asy
     });
 }));
 
+const ALLOWED_GUESTBOOK_EMOJIS = new Set(["👍", "❤️", "🔥", "⭐️"]);
+
 // POST /guestbook/:id/react - Add a reaction to an entry
 // NOTE: Since this is a public POST route, it is exempt from CSRF protection if the user
 // is not logged in. However, if a logged-in admin accesses the public guestbook, the presence
@@ -64,12 +66,11 @@ guestbookRoutes.post("/:id/react", guestbookLimiter, asyncHandler(async (req, re
     
     const { emoji } = req.body;
 
-    if (!emoji || typeof emoji !== "string" || emoji.length > 8) {
-        res.status(400).json({ success: false, message: "Invalid or too long emoji" });
+    if (!emoji || typeof emoji !== "string" || !ALLOWED_GUESTBOOK_EMOJIS.has(emoji)) {
+        res.status(400).json({ success: false, message: "Invalid reaction emoji" });
         return;
     }
 
-    // Optional: Validate emoji against a whitelist if needed
     const entry = await guestbookService.addReaction(id, emoji);
 
     res.json({

@@ -25,7 +25,8 @@
             "types": "./src/utils.ts",
             "development": "./src/utils.ts",
             "default": "./dist/utils.js"
-        }
+        },
+        "./seed-data.json": "./src/data/seed-data.json"
     },
     "files": [
         "dist"

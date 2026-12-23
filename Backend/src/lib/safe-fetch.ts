@@ -5,8 +5,9 @@ import { Readable } from "node:stream";
 import { validateSafeUrl } from "./url-validator.js";
 
 type SafeFetchOptions = {
-    method?: "GET" | "POST";
+    method?: "GET" | "POST" | "HEAD";
     signal?: AbortSignal;
+    headers?: Record<string, string>;
 };
 
 export async function fetchSafeUrl(url: string, options: SafeFetchOptions = {}): Promise<Response> {
@@ -28,6 +29,7 @@ export async function fetchSafeUrl(url: string, options: SafeFetchOptions = {}):
         const request = transport.request(target, {
             method: options.method ?? "GET",
             signal: options.signal,
+            headers: options.headers,
             lookup,
         }, (response) => {
             const status = response.statusCode ?? 502;

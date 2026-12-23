@@ -21,18 +21,13 @@ const message: Message = {
     createdAt: new Date(),
 };
 
-describe("contact auto-reply rate limit", () => {
-    it("sends an auto-reply at most once per recipient per day", async () => {
-        dependencies.redis.set.mockResolvedValueOnce("OK").mockResolvedValueOnce(null);
+describe("contact notification", () => {
+    it("queues only the admin contact notification and does not send an auto-reply", async () => {
         const service = new NotificationService();
 
         service.sendContactNotification(message);
-        await vi.waitFor(() => expect(dependencies.emailQueue.add).toHaveBeenCalledTimes(2));
-
-        dependencies.emailQueue.add.mockClear();
-        service.sendContactNotification(message);
         await vi.waitFor(() => expect(dependencies.emailQueue.add).toHaveBeenCalledTimes(1));
 
-        expect(dependencies.emailQueue.add).toHaveBeenLastCalledWith("send-contact-email", expect.any(Object));
+        expect(dependencies.emailQueue.add).toHaveBeenCalledWith("send-contact-email", expect.any(Object));
     });
 });

@@ -72,7 +72,7 @@ export default function SearchPage() {
                                 </h2>
                                 <div className="grid grid-cols-1 gap-4">
                                     {data.projects.map((project) => (
-                                        <Link key={project.id} href={`/projects/${project.slug}`}>
+                                        <Link key={project.id} href={`/project/${project.id}`}>
                                             <Card className="group hover:border-blue-500/50 transition-all cursor-pointer bg-white/5 border-white/10">
                                                 <CardContent className="p-6">
                                                     <div className="flex justify-between items-start">

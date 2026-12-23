@@ -2,7 +2,7 @@ import { Router, Request, Response } from "express";
 import { z } from "zod";
 import { projectService } from "../services/project.service.js";
 import { vitalsService } from "../services/vitals.service.js";
-import { insertProjectApiSchema } from "@portfolio/shared";
+import { insertProjectApiSchema, updateProjectSchema } from "@portfolio/shared";
 import { isAuthenticated, isAdmin } from "../auth.js";
 import { asyncHandler } from "../lib/async-handler.js";
 import { parseIntParam } from "../lib/params.js";
@@ -20,10 +20,14 @@ export function registerProjectRoutes(app: Router) {
     "/projects",
     cachePublic(600),
     asyncHandler(async (req: Request, res: Response) => {
-      const sortSchema = z.enum(["views", "default"]).optional().default("default");
-      const sortBy = sortSchema.parse(req.query.sort);
+      const querySchema = z.object({
+        sort: z.enum(["views", "default"]).optional().default("default"),
+        limit: z.coerce.number().int().min(1).max(100).optional().default(50),
+        offset: z.coerce.number().int().min(0).optional().default(0),
+      });
+      const { sort: sortBy, limit, offset } = querySchema.parse(req.query);
 
-      const projects = await projectService.getAll(sortBy);
+      const projects = await projectService.getAll(sortBy, limit, offset);
       res.json(projects);
     })
   );
@@ -164,7 +168,7 @@ export function registerProjectRoutes(app: Router) {
     "/projects/:id",
     isAuthenticated,
     isAdmin,
-    validateBody(insertProjectApiSchema.partial()),
+    validateBody(updateProjectSchema),
     asyncHandler(async (req: Request, res: Response) => {
       const id = parseIntParam(res, req.params.id, "project ID");
             if (id === null) return;

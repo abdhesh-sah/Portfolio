@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { m, AnimatePresence } from "framer-motion";
-import { useProjects } from "#src/hooks/use-portfolio";
+import { useInfiniteProjects } from "#src/hooks/portfolio/use-projects";
 import { ProjectCard } from "#src/components/projects/ProjectCard";
 import { Search, Folder, LayoutGrid, Calendar, Eye } from "lucide-react";
 import Navbar from "#src/components/layout/Navbar";
@@ -11,14 +11,21 @@ import { useSiteSettings } from "#src/hooks/use-site-settings";
 export default function ProjectsPage() {
   const { data: settings } = useSiteSettings();
   const [sortBy, setSortBy] = useState("default");
-  const { data: projects, isLoading, error: _error } = useProjects(sortBy);
+  const {
+    data,
+    isLoading,
+    hasNextPage,
+    fetchNextPage,
+    isFetchingNextPage,
+    error: _error,
+  } = useInfiniteProjects(sortBy, 50);
   const [filter, setFilter] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
 
-  const allProjects = useMemo(() => 
-    (Array.isArray(projects) ? projects : []).filter(p => !p.isHidden),
-    [projects]
-  );
+  const allProjects = useMemo(() => {
+    const pages = data?.pages ?? [];
+    return pages.flat().filter(p => !p.isHidden);
+  }, [data]);
 
   // Derive categories dynamically
   const categories = useMemo(() => {
@@ -179,6 +186,18 @@ export default function ProjectsPage() {
                 </m.div>
               )}
             </AnimatePresence>
+          )}
+
+          {hasNextPage && (
+            <div className="mt-12 text-center">
+              <button
+                onClick={() => fetchNextPage()}
+                disabled={isFetchingNextPage}
+                className="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 rounded-full text-sm font-medium transition-colors disabled:opacity-50"
+              >
+                {isFetchingNextPage ? "Loading more..." : "Load More Projects"}
+              </button>
+            </div>
           )}
         </div>
       </main>

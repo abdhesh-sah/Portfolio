@@ -4,8 +4,6 @@ import { eq, desc, sql } from "drizzle-orm";
 import { logger } from "../lib/logger.js";
 import { CacheService } from "../lib/cache.js";
 
-import DOMPurify from "isomorphic-dompurify";
-
 const FEATURE = "guestbook";
 const LIST_NAMESPACE = "list";
 const CACHE_TTL = 3600;
@@ -53,26 +51,25 @@ export class GuestbookService {
 
     async addMessage(data: { name: string; content: string; email?: string }) {
         try {
-            // XSS Prevention: Sanitize user input before database insertion
-            const sanitizedName = DOMPurify.sanitize(data.name.trim());
-            const sanitizedContent = DOMPurify.sanitize(data.content.trim());
+            const trimmedName = data.name.trim();
+            const trimmedContent = data.content.trim();
 
-            if (!sanitizedName) {
-                const error = new Error("Name was stripped empty by sanitization or was empty") as Error & { status?: number };
+            if (!trimmedName) {
+                const error = new Error("Name cannot be empty") as Error & { status?: number };
                 error.status = 400;
                 throw error;
             }
 
-            if (!sanitizedContent) {
-                const error = new Error("Message content was stripped empty by sanitization or was empty") as Error & { status?: number };
+            if (!trimmedContent) {
+                const error = new Error("Message content cannot be empty") as Error & { status?: number };
                 error.status = 400;
                 throw error;
             }
 
             const [newMessage] = await db.insert(guestbookTable)
                 .values({
-                    name: sanitizedName,
-                    content: sanitizedContent,
+                    name: trimmedName,
+                    content: trimmedContent,
                     email: data.email?.trim(),
                     isApproved: false, // Auto-moderate: needs approval
                 })

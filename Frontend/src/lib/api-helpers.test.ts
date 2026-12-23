@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Mock import.meta.env before importing the module
-const { apiFetch, authHeaders } = await import("./api-helpers");
+const { apiFetch, attemptRefresh, authHeaders } = await import("./api-helpers");
 
 describe("authHeaders", () => {
   it("returns Content-Type application/json", () => {
@@ -96,5 +96,30 @@ describe("apiFetch", () => {
         credentials: "include",
       })
     );
+  });
+
+  it("treats HTTP 200 with success: false on refresh as a failed refresh", async () => {
+    const refreshMock = {
+      ok: true,
+      status: 200,
+      json: vi.fn().mockResolvedValue({ success: false, message: "Invalid or expired refresh token" }),
+    };
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(refreshMock as unknown as Response);
+
+    const refreshed = await attemptRefresh();
+    expect(refreshed).toBe(false);
+  });
+
+  it("treats HTTP 200 with success: true on refresh as a succeeded refresh", async () => {
+    const refreshMock = {
+      ok: true,
+      status: 200,
+      json: vi.fn().mockResolvedValue({ success: true, csrfToken: "new-csrf" }),
+    };
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(refreshMock as unknown as Response);
+
+    const refreshed = await attemptRefresh();
+    expect(refreshed).toBe(true);
+    expect(authHeaders()["X-CSRF-Token"]).toBe("new-csrf");
   });
 });

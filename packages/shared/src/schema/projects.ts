@@ -60,8 +60,31 @@ export type Project = z.infer<typeof projectSchema>;
 
 export type InsertProject = z.infer<typeof insertProjectApiSchema>;
 
-// Update schemas
-export const updateProjectSchema = insertProjectApiSchema.partial();
+// Update schemas — omit .default() so partial updates only modify fields actually sent
+export const updateProjectSchema = z.object({
+  title: z.string().min(1).max(255),
+  slug: z.string().min(3).max(100).regex(/^[a-z0-9-]+$/, "invalid slug: only lowercase letters, numbers and hyphens allowed"),
+  description: z.string().min(1).max(5000),
+  longDescription: z.string().nullable(),
+  techStack: z.array(z.string().max(100)),
+  imageUrl: z.string().max(500).refine(v => isValidUrl(v), { message: "Invalid url" }),
+  githubUrl: z.string().max(500).nullable(),
+  liveUrl: z.string().max(500).nullable(),
+  category: z.string().min(1).max(100),
+  status: z.enum(["In Progress", "Completed", "Archived"]),
+  problemStatement: z.string().max(5000).nullable(),
+  motivation: z.string().max(5000).nullable(),
+  systemDesign: z.string().max(5000).nullable(),
+  challenges: z.string().max(5000).nullable(),
+  learnings: z.string().max(5000).nullable(),
+  isFlagship: z.boolean(),
+  isHidden: z.boolean(),
+  impact: z.string().max(5000).nullable(),
+  role: z.string().max(5000).nullable(),
+  imageAlt: z.string().max(500).nullable(),
+  healthCheckUrl: z.string().max(500).nullable().refine(v => isValidUrl(v), { message: "Invalid url" }),
+  summary: z.string().max(500).nullable(),
+}).partial();
 
 // ================= TYPE GUARDS =================
 

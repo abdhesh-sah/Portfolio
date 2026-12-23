@@ -1,5 +1,5 @@
 import { api } from "#shared";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery, useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchAndParse } from "./_fetch-helper";
 import type { Article } from "#shared/schema";
 import { QUERY_KEYS } from "#src/lib/query-keys";
@@ -19,6 +19,33 @@ export function useArticles(status?: string) {
       return articles;
     },
     staleTime: 1000 * 60 * 5, // 5 minutes
+  });
+}
+
+export function useInfiniteArticles(status?: string, pageSize: number = 50) {
+  const { isDevMode } = usePersona();
+
+  return useInfiniteQuery({
+    queryKey: [...QUERY_KEYS.articles.list(status), "infinite", pageSize, isDevMode],
+    initialPageParam: 0,
+    queryFn: async ({ pageParam = 0 }) => {
+      const params = new URLSearchParams();
+      if (status) params.set("status", status);
+      params.set("limit", String(pageSize));
+      params.set("offset", String(pageParam));
+      if (isDevMode) params.set("secret", "revealed");
+
+      return (await fetchAndParse(
+        `${api.articles.list.path}?${params.toString()}`,
+        api.articles.list.responses[200],
+        "Failed to fetch articles"
+      )) as Article[];
+    },
+    getNextPageParam: (lastPage, allPages) => {
+      if (lastPage.length < pageSize) return undefined;
+      return allPages.reduce((sum, page) => sum + page.length, 0);
+    },
+    staleTime: 1000 * 60 * 5,
   });
 }
 

@@ -70,7 +70,7 @@ export function authHeaders() {
  */
 let refreshPromise: Promise<boolean> | null = null;
 
-async function attemptRefresh(): Promise<boolean> {
+export async function attemptRefresh(): Promise<boolean> {
     try {
         // NOTE: This call does not send X-CSRF-Token headers. It relies on the
         // /auth/refresh endpoint being CSRF-exempt in the backend routes.
@@ -81,6 +81,9 @@ async function attemptRefresh(): Promise<boolean> {
         });
         if (res.ok) {
             const data = await res.json();
+            if (!data?.success) {
+                return false;
+            }
             if (data.csrfToken) {
                 setCsrfToken(data.csrfToken);
             }

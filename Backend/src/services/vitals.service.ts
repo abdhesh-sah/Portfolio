@@ -1,6 +1,6 @@
 import { logger } from "../lib/logger.js";
 import { redis } from "../lib/redis.js";
-import { validateSafeUrl } from "../lib/url-validator.js";
+import { fetchSafeUrl } from "../lib/safe-fetch.js";
 
 export type HealthStatus = "up" | "down" | "checking" | "none";
 
@@ -9,14 +9,6 @@ class VitalsService {
 
   async getHealthStatus(url: string | null | undefined): Promise<HealthStatus> {
     if (!url || url === "#") return "none";
-
-    // SSRF Prevention: Validate URL for project health checks
-    try {
-        await validateSafeUrl(url);
-    } catch (err) {
-        logger.warn({ url, err: err instanceof Error ? err.message : err }, "Health check blocked: SSRF attempt or invalid URL");
-        return "down";
-    }
 
     const cacheKey = `vitals:status:${url}`;
     
@@ -30,21 +22,21 @@ class VitalsService {
       }
     }
 
-    // 2. Perform Ping
+    // 2. Perform Ping using validated-IP-pinned fetchSafeUrl (prevents DNS rebinding SSRF)
     try {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), 5000); // 5s timeout
 
-      const response = await fetch(url, { 
+      const response = await fetchSafeUrl(url, { 
         method: "HEAD", 
-        redirect: "manual",
         signal: controller.signal,
         headers: { "User-Agent": "Portfolio-Vitals-Check/2.0" }
       });
       
       clearTimeout(timeoutId);
       
-      const status: HealthStatus = response.ok ? "up" : "down";
+      const isUp = response.ok || (response.status >= 300 && response.status < 400);
+      const status: HealthStatus = isUp ? "up" : "down";
 
       // 3. Cache Result
       if (redis) {

@@ -17,9 +17,9 @@ export class ProjectService {
      * @param sortBy - How to sort the results ('views' | 'default')
      * @returns Array of project objects
      */
-    async getAll(sortBy: 'views' | 'default' = 'default'): Promise<Project[]> {
-        const key = CacheService.key(FEATURE, LIST_NAMESPACE, sortBy);
-        const projects = await CacheService.getOrSet(key, CACHE_TTL, () => projectRepository.findAll(sortBy));
+    async getAll(sortBy: 'views' | 'default' = 'default', limit = 50, offset = 0): Promise<Project[]> {
+        const key = CacheService.key(FEATURE, LIST_NAMESPACE, `${sortBy}:${limit}:${offset}`);
+        const projects = await CacheService.getOrSet(key, CACHE_TTL, () => projectRepository.findAll(sortBy, limit, offset));
         
         try {
             await CacheService.track(TRACKED_KEYS, key);
