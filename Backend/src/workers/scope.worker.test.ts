@@ -18,6 +18,10 @@ vi.mock("../lib/ai.js", () => ({
     },
 }));
 
+vi.mock("../lib/logger.js", () => ({
+    logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+}));
+
 // Mock BullMQ Worker - MUST be a function that can be used as a constructor
 vi.mock("bullmq", () => {
     return {

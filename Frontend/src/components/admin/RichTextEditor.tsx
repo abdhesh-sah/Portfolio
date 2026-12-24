@@ -7,6 +7,7 @@ import { common, createLowlight } from 'lowlight';
 import { useEffect, useState } from 'react';
 import DOMPurify from 'dompurify';
 import { Button } from "#src/components/ui/button";
+import { toast } from "#src/hooks/use-toast";
 import {
     Bold, Italic, Strikethrough, Code, List, ListOrdered,
     Quote, Heading1, Heading2, Undo, Redo,
@@ -51,10 +52,10 @@ const MenuBar = ({ editor }: { editor: ReturnType<typeof useEditor> }) => {
                 if (['http:', 'https:'].includes(parsedUrl.protocol)) {
                     editor.chain().focus().setImage({ src: parsedUrl.href }).run();
                 } else {
-                    alert('Invalid image URL protocol. Only http and https are allowed.');
+                    toast({ title: "Invalid URL", description: "Only http and https image URLs are allowed.", variant: "destructive" });
                 }
             } catch {
-                alert('Invalid image URL format.');
+                toast({ title: "Invalid URL", description: "Invalid image URL format.", variant: "destructive" });
             }
         }
     };

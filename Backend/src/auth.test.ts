@@ -12,6 +12,9 @@ vi.mock("./lib/redis.js", () => ({
         }),
     },
 }));
+vi.mock("./lib/logger.js", () => ({
+    logger: { info: vi.fn(), warn: vi.fn(), error: vi.fn() },
+}));
 
 import { createAccessToken, createRefreshToken, validateRefreshToken, revokeRefreshToken } from "./auth.js";
 

@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { motion } from "framer-motion";
@@ -8,7 +8,8 @@ import { Github } from "#src/components/icons/brand-icons";
 import { useSiteSettings } from "#src/hooks/use-site-settings";
 import { QUERY_KEYS } from "#src/lib/query-keys";
 
-import { ContributionGrid, ContributionDay } from "./ContributionGrid";
+import type { ContributionDay } from "./ContributionGrid";
+import ContributionSkyline from "#src/components/ui/contribution-skyline";
 
 interface ContributionData {
     total: number;
@@ -26,6 +27,11 @@ export const GithubHeatmap: React.FC = () => {
         },
         staleTime: 24 * 60 * 60 * 1000, // 24 hours
     });
+
+    const skylineData = useMemo(
+        () => (data?.contributions ?? []).map((d) => ({ date: d.date, count: d.count })),
+        [data?.contributions]
+    );
 
     if (isLoading) {
         return (
@@ -53,7 +59,6 @@ export const GithubHeatmap: React.FC = () => {
 
     // Filter last 12 months or just enough to fill a nice grid
     // The API usually returns a full year
-    const contributions = data.contributions || [];
     const totalCount = typeof data.total === 'number' ? data.total : 0;
 
 
@@ -93,19 +98,18 @@ export const GithubHeatmap: React.FC = () => {
                     </a>
                 </div>
 
-                <ContributionGrid contributions={contributions} variant="emerald" />
+                <ContributionSkyline
+                    data={skylineData}
+                    defaultView="3d"
+                    palette="github"
+                    orbit
+                    showStats
+                    showLegend
+                    showToggle
+                    className="bg-transparent border-white/10"
+                />
 
-                <div className="flex items-center justify-between mt-6 text-[10px] text-white/30 uppercase tracking-widest font-semibold">
-                    <div className="flex items-center gap-4">
-                        <div className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500/20" />
-                            <span>Sprint</span>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                            <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                            <span>Peak</span>
-                        </div>
-                    </div>
+                <div className="flex items-center justify-end mt-4 text-[10px] text-white/30 uppercase tracking-widest font-semibold">
                     <div className="flex items-center gap-1">
                         <Info className="w-3 h-3" />
                         <span>Updated Daily</span>

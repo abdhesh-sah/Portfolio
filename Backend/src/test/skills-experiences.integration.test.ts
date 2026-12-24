@@ -3,7 +3,7 @@ import request from "supertest";
 import { createTestApp } from "./test-app.js";
 
 const testAdminPassword =
-    process.env.TEST_ADMIN_PASSWORD ?? process.env.ADMIN_PASSWORD ?? "1111111111111111";
+    process.env.TEST_ADMIN_PASSWORD ?? "1111111111111111";
 
 describe("Skills & Experiences API Integration Tests", () => {
     const app = createTestApp();
@@ -14,9 +14,12 @@ describe("Skills & Experiences API Integration Tests", () => {
             .send({ password: testAdminPassword });
 
         
-        const cookies = loginRes.get("Set-Cookie")!;
-        const authCookie = cookies.find(c => c.includes("auth_token"))!;
-        const csrfCookie = cookies.find(c => c.includes("csrf_token"))!;
+        const cookies = loginRes.get("Set-Cookie") ?? [];
+        const authCookie = cookies.find(c => c.includes("auth_token"));
+        const csrfCookie = cookies.find(c => c.includes("csrf_token"));
+        if (loginRes.status !== 200 || !authCookie || !csrfCookie) {
+            throw new Error(`Test admin login failed (${loginRes.status}): ${loginRes.body.message ?? "auth cookies missing"}`);
+        }
         const csrfToken = loginRes.body.csrfToken;
 
         return { 

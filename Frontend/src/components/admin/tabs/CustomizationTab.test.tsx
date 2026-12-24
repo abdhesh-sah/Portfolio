@@ -34,9 +34,6 @@ vi.mock("../customization/SocialPresenceSection", () => ({
 vi.mock("../customization/HeroSection", () => ({
     HeroSection: () => <div data-testid="hero">Hero</div>,
 }));
-vi.mock("../customization/HeroCTASection", () => ({
-    HeroCTASection: () => <div data-testid="ctas">CTAs</div>,
-}));
 vi.mock("../customization/NavbarSection", () => ({
     NavbarSection: () => <div data-testid="navbar">Navbar</div>,
 }));

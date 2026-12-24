@@ -3,6 +3,7 @@ import { Plus, Trash2, Calendar, Clock, AlertCircle } from "lucide-react";
 import { CollapsibleSection } from "./SectionsCommon";
 import { format, isAfter, parseISO } from "date-fns";
 import { FloatingLabelInput, AdminButton } from "../AdminShared";
+import { toast } from "#src/hooks/use-toast";
 
 interface AvailabilitySlot {
     id: string;
@@ -40,7 +41,7 @@ export function AvailabilitySlotsSection({
         const endDateTime = `${newSlot.endDate}T${newSlot.endTime}:00`;
 
         if (isAfter(parseISO(startDateTime), parseISO(endDateTime))) {
-            alert("End date/time must be after start date/time");
+            toast({ title: "Invalid slot", description: "End date/time must be after start date/time", variant: "destructive" });
             return;
         }
 

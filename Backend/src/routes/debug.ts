@@ -50,7 +50,7 @@ debugRouter.get(
   })
 );
 
-// POST /api/v1/debug/stress - Simulates load
+// POST /api/v1/debug/stress - Measures concurrent DB query latency
 debugRouter.post(
   "/stress",
   isAuthenticated,
@@ -58,13 +58,10 @@ debugRouter.post(
   asyncHandler(async (req, res) => {
     const { clients } = z.object({ clients: z.number().int().min(1).max(200).default(50) })
         .parse(req.body);
-    
-    // Simulate heavy computational task or multiple DB queries
-    // In a real load test, the client would hit the endpoint repeatedly.
-    // Here we just simulate the *result* of being hit.
-    
+
+    const concurrency = Math.min(clients, 20);
     const results = await Promise.all(
-        Array.from({ length: 5 }).map(async () => {
+        Array.from({ length: concurrency }).map(async () => {
             const start = Date.now();
             await db.select().from(projectsTable).limit(5);
             return Date.now() - start;
@@ -75,9 +72,9 @@ debugRouter.post(
 
     res.json({
       success: true,
-      message: `Simulated ${clients} concurrent users.`,
+      message: `Executed ${concurrency} concurrent queries (requested ${clients}).`,
       metrics: {
-        avgConcurrentLatency: avgLatency + (clients * 0.5), // Artificial scaling for demo
+        avgConcurrentLatency: Math.round(avgLatency * 100) / 100,
         status: avgLatency < 100 ? "Stable" : "Stressed",
         loadFactor: clients / 100
       }
